@@ -15,6 +15,17 @@ export function bacaSkema(db: Database): Skema {
   return skema;
 }
 
+export type RingkasanTabel = { nama: string; kolom: string[]; jumlahBaris: number };
+
+/** Daftar tabel beserta kolom dan jumlah barisnya, untuk petunjuk "tabel yang bisa dicoba". */
+export function ringkasTabel(db: Database): RingkasanTabel[] {
+  return Object.entries(bacaSkema(db)).map(([nama, kolom]) => ({
+    nama,
+    kolom,
+    jumlahBaris: Number(db.exec(`SELECT COUNT(*) FROM "${nama.replaceAll('"', '""')}"`)[0].values[0][0]),
+  }));
+}
+
 function quote(teks: string): string {
   return `'${teks.replaceAll("'", "''")}'`;
 }

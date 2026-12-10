@@ -58,5 +58,10 @@ Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa
 | D3 | Jalankan A1 di HP atau di jendela sempit | Tabel bisa digeser ke samping di dalam kotaknya, dan halaman tidak ikut melebar |
 | D4 | Jalankan A1, lalu gulir tabel ke bawah | Baris judul kolom tetap terlihat di atas (sticky) |
 | D5 | Ketik `(`, lalu `'` | Tanda tutup `)` dan `'` muncul otomatis |
+| D6 | Lihat panel "📋 Tabel yang bisa dicoba" di atas editor | 5 tabel: kategori 6, produk 24, pelanggan 20, pesanan 30, detail_pesanan 50 baris |
+| D7 | Klik `pelanggan` di panel itu | Editor berisi `SELECT * FROM pelanggan;`, dan tabel 20 baris langsung tampil |
+| D8 | Klik **Tampilkan kolom** | Setiap tabel menampilkan keterangan singkat dan daftar kolomnya |
+| D9 | Jalankan `DROP TABLE detail_pesanan;` | `detail_pesanan` hilang dari panel, lalu muncul lagi setelah **Reset database** |
+| D10 | Jalankan `DELETE FROM kategori WHERE nama = 'Olahraga';` | "1 baris berubah", dan angka di panel ikut berubah (kategori 6 → 5) |
 
 Belum termasuk di sini: autocomplete nama tabel/kolom (T5).

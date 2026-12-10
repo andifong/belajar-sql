@@ -80,6 +80,8 @@ Daftar tabel data contoh. Untuk setiap tabel ditampilkan struktur (kolom, tipe, 
 ### 8. Playground
 Editor bebas untuk menjalankan query apa saja. Tombol **Reset database** mengembalikan data contoh ke kondisi awal.
 
+Di atas editor ada petunjuk **"Tabel yang bisa dicoba"**: daftar tabel beserta jumlah barisnya. Klik nama tabel untuk langsung menjalankan `SELECT * FROM <tabel>;`. Tombol "Tampilkan kolom" membuka keterangan singkat dan daftar kolom setiap tabel. Daftar ini ikut berubah bila tabel dibuat, dihapus, atau di-reset. *(Ditambahkan atas permintaan pengguna, 2026-12-10.)*
+
 ### 9. Penyimpanan progres
 Progres disimpan di `localStorage` dengan kunci berversi (`belajar-sql:v1`). Tidak ada login. Ada tombol **Hapus progres** (dengan konfirmasi). Bila `localStorage` tidak tersedia, app tetap berjalan tanpa menyimpan progres, dan ini diberitahukan ke pengguna.
 

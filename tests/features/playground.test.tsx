@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { EditorView } from '@codemirror/view';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
@@ -33,7 +33,7 @@ describe('Playground', () => {
     const jalankan = await renderReady();
     fireEvent.click(jalankan);
     expect(await screen.findByRole('table')).toBeInTheDocument();
-    expect(screen.getByText('24 baris')).toBeInTheDocument();
+    expect(screen.getByText('24 baris', { selector: '.hasil-info' })).toBeInTheDocument();
   });
 
   it('query error menampilkan pesan error tanpa crash', async () => {
@@ -76,6 +76,31 @@ describe('Playground', () => {
     expect(getEditorText()).toBe('SELECT nama FROM produk;');
     expect(await screen.findByRole('table')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('menampilkan daftar tabel yang bisa dicoba, dan klik tabel langsung menampilkan isinya', async () => {
+    await renderReady();
+    const daftar = screen.getByRole('region', { name: 'Tabel yang bisa dicoba' });
+    for (const nama of ['kategori', 'produk', 'pelanggan', 'pesanan', 'detail_pesanan']) {
+      expect(within(daftar).getByRole('button', { name: new RegExp(`^${nama} `) })).toBeInTheDocument();
+    }
+
+    fireEvent.click(within(daftar).getByRole('button', { name: /^pelanggan / }));
+    expect(getEditorText()).toBe('SELECT * FROM pelanggan;');
+    expect(await screen.findByText('20 baris', { selector: '.hasil-info' })).toBeInTheDocument();
+  });
+
+  it('daftar tabel ikut berubah setelah DROP TABLE dan kembali setelah Reset', async () => {
+    const jalankan = await renderReady();
+    const daftar = screen.getByRole('region', { name: 'Tabel yang bisa dicoba' });
+    setEditorText('DROP TABLE detail_pesanan;');
+    fireEvent.click(jalankan);
+    await waitFor(() =>
+      expect(within(daftar).queryByRole('button', { name: /^detail_pesanan / })).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset database' }));
+    expect(await within(daftar).findByRole('button', { name: /^detail_pesanan / })).toBeInTheDocument();
   });
 
   it('Ctrl+Enter di editor menjalankan query', async () => {

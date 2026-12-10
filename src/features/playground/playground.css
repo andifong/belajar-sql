@@ -15,6 +15,86 @@
   font-size: 14px;
 }
 
+.petunjuk-tabel {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.petunjuk-tabel-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+}
+
+.petunjuk-tabel-chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.petunjuk-tabel-rinci {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.petunjuk-tabel-rinci li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.petunjuk-ket {
+  color: var(--muted);
+}
+
+.petunjuk-kolom {
+  flex-basis: 100%;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.petunjuk-tabel-kosong {
+  margin: 10px 0 0;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chip-angka {
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+
+button.tautan {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+}
+
 kbd {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.85em;

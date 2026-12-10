@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { SqlJsStatic } from 'sql.js';
 import { createDb, runQuery, type Database, type QueryResult } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
-import { bacaSkema, type Skema } from '../../lib/db/schema';
+import { bacaSkema, ringkasTabel, type RingkasanTabel, type Skema } from '../../lib/db/schema';
 import { terapkanPerbaikan, type KonteksError, type Perbaikan } from '../../lib/errors';
 import { SqlEditor, type SqlEditorHandle } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
+import { TableHints } from './TableHints';
 import './playground.css';
 
 const QUERY_AWAL = 'SELECT * FROM produk;';
@@ -25,6 +26,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   const [result, setResult] = useState<QueryResult | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [konteks, setKonteks] = useState<KonteksError | undefined>();
+  const [tabel, setTabel] = useState<RingkasanTabel[]>([]);
   const sqlRef = useRef(QUERY_AWAL);
   const dbRef = useRef<Database | null>(null);
   const editorRef = useRef<SqlEditorHandle>(null);
@@ -35,6 +37,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
       .then((SQL) => {
         if (!aktif) return;
         dbRef.current = createDb(SQL);
+        setTabel(ringkasTabel(dbRef.current));
         setEngine(SQL);
       })
       .catch((e: unknown) => {
@@ -55,20 +58,27 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
     setResult(hasil);
     // Saat error, kumpulkan nama tabel/kolom yang ada supaya bisa menyarankan perbaikan salah ketik.
     setKonteks(hasil.ok ? undefined : { sql: sqlRef.current, ...konteksDariSkema(bacaSkema(db)) });
+    // Query bisa membuat, menghapus, atau mengubah isi tabel, jadi petunjuk tabel ikut diperbarui.
+    setTabel(ringkasTabel(db));
+  }
+
+  /** Mengganti isi editor lalu langsung menjalankannya. */
+  function isiDanJalankan(sql: string) {
+    sqlRef.current = sql;
+    editorRef.current?.setValue(sql);
+    jalankan();
   }
 
   /** Menerapkan perbaikan salah ketik ke editor, lalu langsung menjalankan ulang query. */
   function perbaiki(perbaikan: Perbaikan) {
-    const baru = terapkanPerbaikan(sqlRef.current, perbaikan);
-    sqlRef.current = baru;
-    editorRef.current?.setValue(baru);
-    jalankan();
+    isiDanJalankan(terapkanPerbaikan(sqlRef.current, perbaikan));
   }
 
   function reset() {
     if (!engine) return;
     dbRef.current?.close();
     dbRef.current = createDb(engine);
+    setTabel(ringkasTabel(dbRef.current));
     setResult(null);
     setInfo('Database dikembalikan ke kondisi awal.');
   }
@@ -81,6 +91,10 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
         <kbd>Enter</kbd>). Jangan takut merusak data, karena <strong>Reset database</strong> akan
         mengembalikan semuanya.
       </p>
+
+      {engine && (
+        <TableHints tabel={tabel} onPilih={(nama) => isiDanJalankan(`SELECT * FROM ${nama};`)} />
+      )}
 
       <SqlEditor
         ref={editorRef}
