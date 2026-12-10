@@ -31,7 +31,7 @@ Daftar tugas rinci ada di `tasks/todo.md`.
 
 ### Fase 1: Fondasi dan playground
 - [x] T1: Kerangka proyek (Vite + React + TS, skrip test/lint/typecheck)
-- [ ] T2: Database contoh dan mesin SQL (`lib/db`)
+- [x] T2: Database contoh dan mesin SQL (`lib/db`)
 - [ ] T3: Playground: editor, tombol Jalankan, tabel hasil, Reset
 
 ### Checkpoint 1

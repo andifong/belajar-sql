@@ -19,15 +19,16 @@ Verifikasi standar untuk setiap tugas (selain yang disebut khusus): `npm test`, 
 **File:** `package.json`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/app/App.tsx`
 **Ukuran:** M
 
-### T2: Database contoh dan mesin SQL
+### T2: Database contoh dan mesin SQL ✅ (selesai 2026-12-10)
 **Deskripsi:** Tulis `content/sample-db.sql` bertema toko online Indonesia: tabel `kategori`, `produk`, `pelanggan`, `pesanan`, dan `detail_pesanan`, dengan ±10–40 baris per tabel. Data sengaja diberi beberapa nilai NULL dan tanggal yang tersebar. Lalu buat `lib/db`, yang memuat sql.js, membuat database baru dari skrip, menjalankan query lalu mengembalikan `{kolom, baris}` atau error, dan menyediakan fungsi reset.
 **Kriteria:**
-- [ ] `createDb()` menghasilkan database dengan 5 tabel dan jumlah baris yang sesuai
-- [ ] `runQuery(db, sql)` mengembalikan kolom dan baris, atau objek error (tidak melempar exception)
-- [ ] Dua database yang dibuat saling terpisah (perubahan di satu tidak memengaruhi yang lain)
-**Verifikasi:** standar (tes berjalan di Node dengan sql.js)
+- [x] `createDb()` menghasilkan database dengan 5 tabel dan jumlah baris yang sesuai (6/24/20/30/50)
+- [x] `runQuery(db, sql)` mengembalikan kolom dan baris, atau objek error (tidak melempar exception)
+- [x] Dua database yang dibuat saling terpisah (perubahan di satu tidak memengaruhi yang lain)
+**Verifikasi:** standar (tes berjalan di Node dengan sql.js) + dicoba di browser lewat `loadEngine()`
 **Dependensi:** T1
-**File:** `src/content/sample-db.sql`, `src/lib/db/index.ts`, `tests/lib/db.test.ts`, `public/sql-wasm.wasm`
+**File:** `src/content/sample-db.sql`, `src/lib/db/index.ts`, `src/lib/db/engine.ts`, `tests/lib/db.test.ts`
+**Catatan:** file `.wasm` tidak disalin ke `public/`, tetapi diimpor dengan `?url` sehingga Vite yang menyertakannya ke hasil build. Hasil build-nya baru diuji di T3, karena di T3 mesin ini pertama kali dipakai oleh app.
 **Ukuran:** M
 
 ### T3: Playground
