@@ -81,11 +81,13 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 **Catatan:** tambahan "Mungkin maksud Anda …?" untuk tabel, kolom, dan kata kunci yang salah ketik, termasuk salah ketik yang tidak ditunjuk langsung oleh SQLite (`SELECT x FORM y`). `lib/db/schema.ts` (`bacaSkema`) sudah dibuat di sini dan akan dipakai ulang di T5.
 **Ukuran:** S
 
-### T5: Autocomplete skema
+### T5: Autocomplete skema ✅
 **Deskripsi:** Baca nama tabel dan kolom dari database (lewat `sqlite_master` dan `PRAGMA table_info`), lalu teruskan ke `@codemirror/lang-sql` sebagai skema autocomplete.
 **Kriteria:**
-- [ ] Mengetik `SELECT * FROM pe` menyarankan `pelanggan` dan `pesanan`
-- [ ] Mengetik `pelanggan.` menyarankan kolom-kolom tabel pelanggan
+- [x] Mengetik `SELECT * FROM pe` menyarankan `pelanggan` dan `pesanan`
+- [x] Mengetik `pelanggan.` menyarankan kolom-kolom tabel pelanggan
+
+**Catatan:** skema diganti lewat `Compartment` tanpa membuat ulang editor, jadi tabel yang di-DROP/CREATE ikut hilang/muncul di saran. Kotak saran memakai warna tema. Logika ada di `src/features/editor/sql-language.ts` (`bahasaSql`), diuji di `tests/features/autocomplete.test.ts`. `@codemirror/autocomplete` dicatat sebagai dependensi langsung (sudah terpasang lewat `codemirror`).
 **Verifikasi:** standar + cek manual di browser
 **Dependensi:** T3
 **File:** `src/lib/db/schema.ts`, `tests/lib/schema.test.ts`, `src/features/editor/SqlEditor.tsx`
@@ -231,7 +233,7 @@ Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul noti
 **Deskripsi:** Navigasi bawah di HP dan sidebar di laptop. Tabel hasil bisa digulir di dalam kotaknya sendiri. Toolbar cepat di atas editor (Jalankan, `SELECT`, `FROM`, `WHERE`, `*`, `;`) khusus di HP. Variabel warna untuk mode terang dan gelap mengikuti pengaturan sistem.
 **Kriteria:**
 - [ ] Di lebar 360px tidak ada scroll horizontal pada halaman, di semua halaman
-- [ ] Teks dan kontras tetap terbaca di kedua mode
+- [ ] Teks dan kontras tetap terbaca di kedua mode (warna sintaks SQL dan token terang/gelap sudah dikerjakan saat perombakan tampilan, commit 24a58dc)
 **Verifikasi:** standar + cek di browser pada 360px dan 1280px, terang dan gelap
 **Dependensi:** T12, T14, T15
 **File:** `src/app/Layout.tsx`, `src/app/theme.css`, `src/features/editor/MobileToolbar.tsx`

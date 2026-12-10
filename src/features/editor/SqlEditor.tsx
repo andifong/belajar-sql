@@ -1,15 +1,18 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { basicSetup } from 'codemirror';
-import { sql, SQLite } from '@codemirror/lang-sql';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { Prec } from '@codemirror/state';
+import { Compartment, Prec } from '@codemirror/state';
 import { tags } from '@lezer/highlight';
 import { EditorView, keymap } from '@codemirror/view';
+import type { Skema } from '../../lib/db/schema';
+import { bahasaSql } from './sql-language';
 import './sql-editor.css';
 
 type Props = {
   /** Isi awal editor. Perubahan prop ini setelah editor dibuat diabaikan. */
   initialValue: string;
+  /** Tabel dan kolom untuk autocomplete. Boleh berubah kapan saja (misalnya setelah DROP TABLE). */
+  skema?: Skema;
   onChange: (value: string) => void;
   /** Dipanggil saat menekan Ctrl+Enter (atau Cmd+Enter di Mac). */
   onRun: () => void;
@@ -56,11 +59,54 @@ const theme = EditorView.theme({
   '&.cm-editor .cm-selectionBackground, &.cm-editor.cm-focused .cm-selectionBackground': {
     backgroundColor: 'color-mix(in srgb, var(--accent) 35%, transparent)',
   },
+  // Kotak saran autocomplete mengikuti warna tema (bawaannya terlalu pucat di mode gelap).
+  '&.cm-editor .cm-tooltip': {
+    backgroundColor: 'var(--surface)',
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
+    boxShadow: '0 8px 24px rgb(0 0 0 / 0.18)',
+    overflow: 'hidden',
+  },
+  '&.cm-editor .cm-tooltip-autocomplete > ul': {
+    fontFamily: 'var(--font-mono)',
+    fontSize: '14px',
+    maxHeight: '15em',
+  },
+  '&.cm-editor .cm-tooltip-autocomplete > ul > li': {
+    padding: '4px 12px 4px 8px',
+    lineHeight: '1.6',
+  },
+  '&.cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected]': {
+    backgroundColor: 'var(--accent)',
+    color: 'var(--on-accent)',
+  },
+  '&.cm-editor .cm-completionMatchedText': {
+    textDecoration: 'none',
+    fontWeight: '700',
+    color: 'var(--accent)',
+  },
+  '&.cm-editor li[aria-selected] .cm-completionMatchedText': { color: 'inherit' },
+  '&.cm-editor .cm-completionIcon': { opacity: '0.7', width: '1.2em' },
+  '&.cm-editor .cm-completionDetail': { color: 'var(--muted)', fontStyle: 'normal', marginLeft: '8px' },
 });
 
-export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL', ref }: Props) {
+export function SqlEditor({
+  initialValue,
+  skema,
+  onChange,
+  onRun,
+  label = 'Editor SQL',
+  ref,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  // Bahasa disimpan di "compartment" supaya skema autocomplete bisa diganti tanpa membuat ulang editor.
+  const bahasa = useRef(new Compartment());
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: bahasa.current.reconfigure(bahasaSql(skema)) });
+  }, [skema]);
 
   useImperativeHandle(ref, () => ({
     setValue(value) {
@@ -80,7 +126,7 @@ export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL',
       doc: initialValue,
       extensions: [
         basicSetup,
-        sql({ dialect: SQLite, upperCaseKeywords: true }),
+        bahasa.current.of(bahasaSql(skema)),
         theme,
         syntaxHighlighting(warnaSintaks),
         // Query panjang turun ke baris berikutnya, jadi tidak perlu digeser ke samping (penting di HP).
@@ -99,7 +145,8 @@ export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL',
       viewRef.current = null;
       view.destroy();
     };
-    // Editor hanya dibuat sekali; initialValue dan label sengaja tidak jadi dependensi.
+    // Editor hanya dibuat sekali; initialValue, label, dan skema awal sengaja tidak jadi dependensi
+    // (perubahan skema ditangani effect di atas).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

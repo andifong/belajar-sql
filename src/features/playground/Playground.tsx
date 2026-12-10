@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SqlJsStatic } from 'sql.js';
 import { createDb, runQuery, type Database, type QueryResult } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
@@ -31,6 +31,14 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   const sqlRef = useRef(QUERY_AWAL);
   const dbRef = useRef<Database | null>(null);
   const editorRef = useRef<SqlEditorHandle>(null);
+
+  // Skema untuk autocomplete. Hanya berubah bila nama tabel/kolom berubah (bukan jumlah barisnya),
+  // supaya editor tidak dikonfigurasi ulang setiap kali query dijalankan.
+  const kunciSkema = JSON.stringify(tabel.map((t) => [t.nama, t.kolom]));
+  const skema = useMemo<Skema>(
+    () => Object.fromEntries(JSON.parse(kunciSkema) as [string, string[]][]),
+    [kunciSkema],
+  );
 
   useEffect(() => {
     let aktif = true;
@@ -158,6 +166,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
             <SqlEditor
               ref={editorRef}
               initialValue={QUERY_AWAL}
+              skema={skema}
               onChange={(v) => (sqlRef.current = v)}
               onRun={jalankan}
               label="Editor SQL playground"
