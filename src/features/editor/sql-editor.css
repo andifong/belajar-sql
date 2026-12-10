@@ -1,5 +1,9 @@
 .sql-editor {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
+  border-left: 3px solid transparent;
+  transition: border-color 0.15s;
+}
+
+/* Penanda fokus: garis aksen di kiri editor */
+.sql-editor:focus-within {
+  border-left-color: var(--accent);
 }

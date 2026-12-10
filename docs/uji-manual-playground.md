@@ -31,13 +31,13 @@ Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa
 
 | # | Query / langkah | Hasil yang diharapkan |
 |---|---|---|
-| C1 | `SELECT * FROM produkk;` | ❌ **Tabel tidak ditemukan: produkk** · 💡 Mungkin maksud Anda `produk`? |
-| C2 | `SELECT nama FROM produk WHERE;` | ❌ **Penulisan SQL salah** (di dekat `;`) |
+| C1 | `SELECT * FROM produkk;` | ✕ **Tabel `produkk` tidak ada** · Maksudnya `produk`? **✓ Perbaiki** |
+| C2 | `SELECT nama FROM produk WHERE;` | ✕ **SQL salah di dekat `;`** · cek ejaan, koma, dan urutan klausa |
 | C3 | *(editor dikosongkan)*, lalu Jalankan | ❌ **Query masih kosong** |
 | C4 | `DROP TABLE produk;` | ❌ **Data rujukan tidak cocok** (produk masih dirujuk oleh detail_pesanan) |
 | C5 | `INSERT INTO pelanggan (nama, email, kota, tanggal_daftar) VALUES ('Tes', 'budi@contoh.test', 'Bogor', '2024-09-01');` | ❌ **Nilai sudah ada: pelanggan.email** (email sudah dipakai Budi) |
-| C5b | `SELECT namaa FORM produk;` | ❌ **Penulisan SQL salah** · 💡 Ada `FORM` di query. Mungkin maksud Anda `FROM`? |
-| C5c | `SELECT hargaa FROM produk;` | ❌ **Kolom tidak ditemukan: hargaa** · 💡 Mungkin maksud Anda `harga`? |
+| C5b | `SELECT namaa FORM produk;` | ✕ **Salah ketik `FORM`** · Maksudnya `FROM`? **✓ Perbaiki** |
+| C5c | `SELECT hargaa FROM produk;` | ✕ **Kolom `hargaa` tidak ada** · Maksudnya `harga`? **✓ Perbaiki** |
 | C5d | `SELECT id FROM produk JOIN kategori ON produk.kategori_id = kategori.id;` | ❌ **Nama kolom ambigu: id** · 💡 tulis `produk.id` atau `p.id` |
 | C5e | `SELECT nama FROM produk WHERE harga > AVG(harga);` | ❌ **Fungsi agregat di tempat yang salah: AVG()** · 💡 pakai HAVING atau subquery |
 | C5f | `SELECT nama FROM produk WHERE nama = 'abc;` | ❌ **Tanda kutip belum ditutup** |
@@ -45,7 +45,7 @@ Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa
 | C6 | `UPDATE produk SET stok = stok + 10 WHERE kategori_id = 4;` | "✓ Perintah berhasil dijalankan. **4 baris berubah.**" |
 | C7 | `INSERT INTO pelanggan (nama, kota, tanggal_daftar) VALUES ('Tes', 'Bogor', '2024-09-01'); SELECT COUNT(*) FROM pelanggan;` | Dua perintah sekaligus, dan yang tampil hasil SELECT terakhir: **21** |
 | C8 | `DROP TABLE detail_pesanan;` | "✓ Perintah berhasil dijalankan. 0 baris berubah." |
-| C9 | `SELECT COUNT(*) FROM detail_pesanan;` | ❌ **Tabel tidak ditemukan: detail_pesanan** |
+| C9 | `SELECT COUNT(*) FROM detail_pesanan;` | ✕ **Tabel `detail_pesanan` tidak ada** |
 | C10 | Klik **Reset database**, lalu jalankan ulang C9 | Muncul "✓ Database dikembalikan ke kondisi awal.", lalu hasil C9 menjadi **50** |
 | C11 | Setelah Reset, jalankan `SELECT COUNT(*) FROM pelanggan;` | **20** (baris 'Tes' dari C7 sudah hilang) |
 

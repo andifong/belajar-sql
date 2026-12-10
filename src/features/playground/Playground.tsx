@@ -7,6 +7,7 @@ import { terapkanPerbaikan, type KonteksError, type Perbaikan } from '../../lib/
 import { SqlEditor, type SqlEditorHandle } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
 import { TableHints } from './TableHints';
+import { Ajakan, Ikon } from '../../app/Ikon';
 import './playground.css';
 
 const QUERY_AWAL = 'SELECT * FROM produk;';
@@ -85,43 +86,125 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
 
   return (
     <section className="playground">
-      <h1>Playground</h1>
-      <p className="playground-intro">
-        Tulis query SQL apa saja lalu tekan <strong>Jalankan</strong> (atau <kbd>Ctrl</kbd>+
-        <kbd>Enter</kbd>). Jangan takut merusak data, karena <strong>Reset database</strong> akan
-        mengembalikan semuanya.
-      </p>
+      <header className="page-head">
+        <p className="eyebrow">Mode bebas</p>
+        <h1>Playground</h1>
+        <p className="page-lead">Tempat bebas mencoba SQL dengan data toko online contoh.</p>
+      </header>
 
-      {engine && (
-        <TableHints tabel={tabel} onPilih={(nama) => isiDanJalankan(`SELECT * FROM ${nama};`)} />
-      )}
+      <ol className="langkah" aria-label="Cara memakai playground">
+        <li className="langkah-item langkah-1">
+          <span className="langkah-ikon">
+            <Ikon nama="tabel" />
+          </span>
+          <span>
+            <strong>Pilih tabel</strong>
+            Klik nama tabel untuk melihat isinya.
+          </span>
+        </li>
+        <li className="langkah-item langkah-2">
+          <span className="langkah-ikon">
+            <Ikon nama="kode" />
+          </span>
+          <span>
+            <strong>Tulis query</strong>
+            Ketik perintah SQL apa saja di editor.
+          </span>
+        </li>
+        <li className="langkah-item langkah-3">
+          <span className="langkah-ikon">
+            <Ikon nama="play" />
+          </span>
+          <span>
+            <strong>Jalankan</strong>
+            Tekan tombol Jalankan atau <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+          </span>
+        </li>
+        <li className="langkah-item langkah-4">
+          <span className="langkah-ikon">
+            <Ikon nama="aman" />
+          </span>
+          <span>
+            <strong>Aman dicoba</strong>
+            Data rusak? Tekan Reset database.
+          </span>
+        </li>
+      </ol>
 
-      <SqlEditor
-        ref={editorRef}
-        initialValue={QUERY_AWAL}
-        onChange={(v) => (sqlRef.current = v)}
-        onRun={jalankan}
-        label="Editor SQL playground"
-      />
+      <div className="playground-grid">
+        <aside className="playground-samping">
+          {engine ? (
+            <TableHints
+              tabel={tabel}
+              onPilih={(nama) => isiDanJalankan(`SELECT * FROM ${nama};`)}
+            />
+          ) : (
+            <div className="panel petunjuk-tabel-muat" aria-hidden="true" />
+          )}
+        </aside>
 
-      <div className="playground-aksi">
-        <button className="utama" onClick={jalankan} disabled={!engine}>
-          Jalankan
-        </button>
-        <button onClick={reset} disabled={!engine}>
-          Reset database
-        </button>
-        {!engine && !loadError && <span className="playground-status">Memuat mesin SQL…</span>}
-      </div>
+        <div className="playground-utama">
+          <div className="panel">
+            <div className="panel-bar">
+              <span className="panel-title">
+                <span className="titik-status" aria-hidden="true" />
+                query.sql
+              </span>
+              <span className="panel-petunjuk">
+                <Ikon nama="keyboard" />
+                <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menjalankan
+              </span>
+            </div>
+            <SqlEditor
+              ref={editorRef}
+              initialValue={QUERY_AWAL}
+              onChange={(v) => (sqlRef.current = v)}
+              onRun={jalankan}
+              label="Editor SQL playground"
+            />
+            <div className="playground-aksi">
+              <button className="utama" onClick={jalankan} disabled={!engine}>
+                <Ikon nama="play" />
+                Jalankan
+              </button>
+              <button onClick={reset} disabled={!engine}>
+                <Ikon nama="ulang" />
+                Reset database
+              </button>
+              {!engine && !loadError && (
+                <span className="playground-status" role="status">
+                  Memuat mesin SQL…
+                </span>
+              )}
+            </div>
+          </div>
 
-      {loadError && (
-        <div role="alert" className="hasil-error">
-          <strong>Mesin SQL gagal dimuat.</strong> Coba muat ulang halaman.
-          <pre>{loadError}</pre>
+          {loadError && (
+            <div role="alert" className="hasil-error">
+              <strong>Mesin SQL gagal dimuat.</strong> Coba muat ulang halaman.
+              <pre>{loadError}</pre>
+            </div>
+          )}
+          {info && (
+            <p className="hasil-sukses" role="status">
+              <Ikon nama="centang" />
+              {info}
+            </p>
+          )}
+          {result ? (
+            <ResultTable result={result} konteks={konteks} onPerbaiki={perbaiki} />
+          ) : (
+            !info &&
+            engine && (
+              <div className="hasil-kosong">
+                <Ajakan ikon="play">
+                  Tekan <strong>Jalankan</strong> untuk melihat hasil query di sini.
+                </Ajakan>
+              </div>
+            )
+          )}
         </div>
-      )}
-      {info && <p className="hasil-info">✓ {info}</p>}
-      {result && <ResultTable result={result} konteks={konteks} onPerbaiki={perbaiki} />}
+      </div>
     </section>
   );
 }

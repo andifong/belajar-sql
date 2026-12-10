@@ -1,6 +1,9 @@
+/**
+ * Pesan error yang ringkas: `judul` menyebut apa yang salah, `saran` menyebut cara memperbaikinya.
+ * Keduanya satu kalimat pendek; bagian `seperti ini` ditampilkan sebagai kode.
+ */
 export type ErrorTerjemahan = {
   judul: string;
-  penjelasan: string;
   saran: string;
   /** Pesan asli dari SQLite, untuk ditampilkan apa adanya. */
   asli: string;
@@ -16,7 +19,7 @@ export type Perbaikan = { dari: string; ke: string };
 /** Query yang dijalankan serta nama tabel dan kolom yang ada, supaya saran bisa menebak salah ketik. */
 export type KonteksError = { sql?: string; tabel?: string[]; kolom?: string[] };
 
-type Isi = Pick<ErrorTerjemahan, 'judul' | 'penjelasan' | 'saran' | 'perbaikan'>;
+type Isi = Pick<ErrorTerjemahan, 'judul' | 'saran' | 'perbaikan'>;
 type Aturan = { pola: RegExp; buat: (m: RegExpMatchArray, k: KonteksError) => Isi };
 
 const KATA_KUNCI = [
@@ -31,16 +34,14 @@ const ATURAN: Aturan[] = [
     pola: /^Query masih kosong/,
     buat: () => ({
       judul: 'Query masih kosong',
-      penjelasan: 'Editor belum berisi perintah SQL apa pun.',
-      saran: 'Tulis query dulu, misalnya `SELECT * FROM produk;`, lalu tekan Jalankan.',
+      saran: 'Tulis query dulu, misalnya `SELECT * FROM produk;`',
     }),
   },
   {
     pola: /^no such table: (\S+)/,
     buat: ([, nama], k) => ({
-      judul: `Tabel tidak ditemukan: ${nama}`,
-      penjelasan: `Tidak ada tabel bernama \`${nama}\` di database.`,
-      ...saranNama(nama, k.tabel, 'tabel', 'Periksa ejaan nama tabel.'),
+      judul: `Tabel \`${nama}\` tidak ada`,
+      ...saranNama(nama, k.tabel, (ada) => `Tabel yang ada: ${ada.join(', ')}.`, 'Cek ejaan nama tabel.'),
     }),
   },
   {
@@ -50,39 +51,30 @@ const ATURAN: Aturan[] = [
       if (titik > 0) {
         const alias = nama.slice(0, titik);
         return {
-          judul: `Kolom tidak ditemukan: ${nama}`,
-          penjelasan: `Tabel atau alias \`${alias}\` tidak dikenal, atau tidak punya kolom \`${nama.slice(titik + 1)}\`.`,
-          saran: `Pastikan \`${alias}\` adalah nama tabel di FROM/JOIN atau alias yang sudah dibuat (misalnya \`FROM produk p\` membuat alias \`p\`).`,
+          judul: `Alias \`${alias}\` tidak dikenal`,
+          saran: `Buat dulu aliasnya di FROM/JOIN, misalnya \`FROM produk ${alias}\`.`,
         };
       }
-      const { saran, perbaikan } = saranNama(
-        nama,
-        k.kolom,
-        'kolom',
-        'Periksa ejaan nama kolom, atau lihat struktur tabel di penjelajah tabel.',
-      );
-      return {
-        judul: `Kolom tidak ditemukan: ${nama}`,
-        penjelasan: `Tidak ada kolom bernama \`${nama}\` di tabel yang dipakai query ini.`,
-        saran: saran + ' Kalau maksudnya teks biasa, apit dengan tanda kutip tunggal: `\'teks\'`.',
-        perbaikan,
-      };
+      const umum = "Cek ejaan nama kolom. Kalau maksudnya teks, apit dengan kutip: `'teks'`.";
+      return { judul: `Kolom \`${nama}\` tidak ada`, ...saranNama(nama, k.kolom, () => umum, umum) };
     },
   },
   {
     pola: /^near "(.+)": syntax error/,
     buat: ([, dekat], k) => {
       const tebakan = palingMirip(dekat.toUpperCase(), KATA_KUNCI);
-      const salahKetik = tebakan && tebakan !== dekat.toUpperCase() ? { kata: dekat, benar: tebakan } : cariSalahKetik(k);
-      const perbaikan = salahKetik
-        ? { dari: salahKetik.kata, ke: ikutiGayaHuruf(salahKetik.benar, salahKetik.kata) }
-        : undefined;
+      const salahKetik =
+        tebakan && tebakan !== dekat.toUpperCase() ? { kata: dekat, benar: tebakan } : cariSalahKetik(k);
+      if (!salahKetik) {
+        return {
+          judul: `SQL salah di dekat \`${dekat}\``,
+          saran: 'Cek ejaan, koma, dan urutan: SELECT → FROM → WHERE → GROUP BY → ORDER BY.',
+        };
+      }
+      const perbaikan = { dari: salahKetik.kata, ke: ikutiGayaHuruf(salahKetik.benar, salahKetik.kata) };
       return {
-        judul: 'Penulisan SQL salah',
-        penjelasan: `SQLite bingung membaca query di dekat \`${dekat}\`.`,
-        saran: perbaikan
-          ? `Ada \`${perbaikan.dari}\` di query. Mungkin maksud Anda \`${perbaikan.ke}\`?`
-          : 'Periksa ejaan kata kunci, koma di antara kolom, dan urutan klausa (SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT).',
+        judul: `Salah ketik \`${perbaikan.dari}\``,
+        saran: `Maksudnya \`${perbaikan.ke}\`?`,
         perbaikan,
       };
     },
@@ -91,8 +83,7 @@ const ATURAN: Aturan[] = [
     pola: /^incomplete input/,
     buat: () => ({
       judul: 'Query belum selesai',
-      penjelasan: 'Query berhenti di tengah jalan, sehingga SQLite menunggu lanjutannya.',
-      saran: 'Periksa apakah ada kurung `(` yang belum ditutup, atau kata kunci di akhir (misalnya WHERE atau AND) yang belum diikuti kondisi.',
+      saran: 'Cek kurung `(` yang belum ditutup, atau WHERE/AND yang belum diberi kondisi.',
     }),
   },
   {
@@ -100,135 +91,117 @@ const ATURAN: Aturan[] = [
     buat: ([, token]) =>
       /^['"]/.test(token)
         ? {
-            judul: 'Tanda kutip belum ditutup',
-            penjelasan: `Teks \`${token}\` dibuka dengan tanda kutip tetapi tidak ditutup.`,
-            saran: "Tambahkan tanda kutip penutup, misalnya `'Jakarta'`. Di SQL, teks memakai kutip tunggal `'`.",
+            judul: `Tanda kutip belum ditutup: \`${token}\``,
+            saran: "Tutup dengan kutip tunggal, misalnya `'Jakarta'`.",
           }
         : {
-            judul: 'Ada karakter yang tidak dikenal',
-            penjelasan: `SQLite tidak mengenali \`${token}\`.`,
-            saran: 'Hapus atau perbaiki karakter tersebut. Teks harus diapit kutip tunggal `\'...\'`.',
+            judul: `Karakter tidak dikenal: \`${token}\``,
+            saran: "Hapus karakter itu. Teks harus diapit kutip tunggal `'...'`.",
           },
   },
   {
     pola: /^ambiguous column name: (\S+)/,
     buat: ([, nama]) => ({
-      judul: `Nama kolom ambigu: ${nama}`,
-      penjelasan: `Kolom \`${nama}\` ada di lebih dari satu tabel dalam JOIN, jadi SQLite tidak tahu yang mana yang dimaksud.`,
-      saran: `Tulis nama tabel atau aliasnya di depan, misalnya \`produk.${nama}\` atau \`p.${nama}\`.`,
+      judul: `Kolom \`${nama}\` ada di lebih dari satu tabel`,
+      saran: `Tulis tabelnya di depan, misalnya \`produk.${nama}\` atau \`p.${nama}\`.`,
     }),
   },
   {
     pola: /^misuse of aggregate function (\w+)\(\)/,
     buat: ([, fungsi]) => ({
-      judul: `Fungsi agregat di tempat yang salah: ${fungsi}()`,
-      penjelasan: `Fungsi agregat seperti ${fungsi}() menghitung banyak baris sekaligus, jadi tidak bisa dipakai di WHERE (yang memeriksa baris satu per satu).`,
-      saran: `Untuk menyaring hasil agregat, pakai HAVING setelah GROUP BY. Untuk membandingkan dengan nilai ${fungsi}() seluruh tabel, pakai subquery: \`WHERE harga > (SELECT ${fungsi}(harga) FROM produk)\`.`,
+      judul: `\`${fungsi}()\` tidak boleh di WHERE`,
+      saran: `Pakai HAVING setelah GROUP BY, atau subquery \`(SELECT ${fungsi}(harga) FROM produk)\`.`,
     }),
   },
   {
     pola: /^aggregate functions are not allowed in the GROUP BY clause/,
     buat: () => ({
-      judul: 'Fungsi agregat di GROUP BY',
-      penjelasan: 'GROUP BY harus berisi kolom untuk mengelompokkan, bukan hasil hitungan seperti COUNT() atau SUM().',
-      saran: 'Pindahkan fungsi agregat ke SELECT (atau HAVING), dan isi GROUP BY dengan kolom pengelompok, misalnya `GROUP BY kota`.',
+      judul: 'Fungsi agregat tidak boleh di GROUP BY',
+      saran: 'Isi GROUP BY dengan kolom, misalnya `GROUP BY kota`.',
     }),
   },
   {
     pola: /^UNIQUE constraint failed: (\S+)/,
     buat: ([, kolom]) => ({
-      judul: `Nilai sudah ada: ${kolom}`,
-      penjelasan: `Kolom \`${kolom}\` harus unik, dan nilai yang Anda masukkan sudah dipakai baris lain.`,
-      saran: 'Gunakan nilai lain, atau periksa dulu datanya dengan SELECT.',
+      judul: `Nilai \`${kolom}\` sudah dipakai`,
+      saran: 'Kolom ini harus unik. Pakai nilai lain.',
     }),
   },
   {
     pola: /^NOT NULL constraint failed: (\S+)/,
     buat: ([, kolom]) => ({
-      judul: `Kolom wajib diisi: ${kolom}`,
-      penjelasan: `Kolom \`${kolom}\` tidak boleh kosong (NULL).`,
-      saran: 'Sertakan kolom itu beserta nilainya di INSERT, atau jangan mengubahnya menjadi NULL di UPDATE.',
+      judul: `Kolom \`${kolom}\` wajib diisi`,
+      saran: 'Sertakan nilainya di INSERT, atau jangan ubah menjadi NULL.',
     }),
   },
   {
     pola: /^FOREIGN KEY constraint failed/,
     buat: () => ({
       judul: 'Data rujukan tidak cocok',
-      penjelasan:
-        'Perintah ini melanggar hubungan antartabel (foreign key): bisa karena merujuk ke data yang tidak ada, atau menghapus data yang masih dirujuk tabel lain.',
-      saran: 'Pastikan id yang dirujuk memang ada (misalnya pelanggan_id ada di tabel pelanggan). Untuk menghapus, hapus dulu data yang merujuknya.',
+      saran: 'Id yang dirujuk harus ada. Untuk menghapus, hapus dulu data yang merujuknya.',
     }),
   },
   {
     pola: /^CHECK constraint failed: (.+)/,
     buat: ([, aturan]) => ({
-      judul: 'Nilai melanggar aturan tabel',
-      penjelasan: `Tabel punya aturan \`${aturan}\`, dan nilai yang dimasukkan tidak memenuhinya.`,
-      saran: 'Ubah nilainya supaya sesuai aturan tersebut.',
+      judul: `Nilai melanggar aturan \`${aturan}\``,
+      saran: 'Ubah nilainya supaya memenuhi aturan itu.',
     }),
   },
   {
     pola: /^table (\S+) already exists/,
     buat: ([, nama]) => ({
-      judul: `Tabel sudah ada: ${nama}`,
-      penjelasan: `Sudah ada tabel bernama \`${nama}\`, jadi tidak bisa dibuat lagi.`,
-      saran: `Pakai nama lain, atau tulis \`CREATE TABLE IF NOT EXISTS ${nama} ...\`.`,
+      judul: `Tabel \`${nama}\` sudah ada`,
+      saran: `Pakai nama lain, atau \`CREATE TABLE IF NOT EXISTS ${nama} ...\`.`,
     }),
   },
   {
     pola: /^table (\S+) has (\d+) columns but (\d+) values were supplied/,
     buat: ([, nama, kolom, nilai]) => ({
-      judul: 'Jumlah nilai tidak cocok',
-      penjelasan: `Tabel \`${nama}\` punya ${kolom} kolom, tetapi Anda memberi ${nilai} nilai.`,
-      saran: `Sebutkan kolom yang diisi, misalnya \`INSERT INTO ${nama} (kolom1, kolom2) VALUES (...)\`, atau berikan nilai untuk semua ${kolom} kolom.`,
+      judul: `Tabel \`${nama}\` punya ${kolom} kolom, tapi diberi ${nilai} nilai`,
+      saran: `Sebutkan kolomnya: \`INSERT INTO ${nama} (kolom1, kolom2) VALUES (...)\`.`,
     }),
   },
   {
     pola: /^(\d+) values for (\d+) columns/,
     buat: ([, nilai, kolom]) => ({
-      judul: 'Jumlah nilai tidak cocok',
-      penjelasan: `Anda menyebut ${kolom} kolom, tetapi memberi ${nilai} nilai.`,
-      saran: 'Jumlah nilai di VALUES harus sama dengan jumlah kolom di dalam kurung.',
+      judul: `Diberi ${nilai} nilai untuk ${kolom} kolom`,
+      saran: 'Samakan jumlah nilai di VALUES dengan jumlah kolom di dalam kurung.',
     }),
   },
   {
     pola: /^SELECTs to the left and right of (.+?) do not have the same number of result columns/,
     buat: ([, op]) => ({
-      judul: `Jumlah kolom ${op} tidak sama`,
-      penjelasan: `Kedua SELECT yang digabung dengan ${op} harus menghasilkan jumlah kolom yang sama.`,
-      saran: 'Samakan jumlah (dan urutan) kolom di kedua SELECT.',
+      judul: `Jumlah kolom di kedua sisi ${op} berbeda`,
+      saran: 'Samakan jumlah dan urutan kolom di kedua SELECT.',
     }),
   },
   {
     pola: /^no such function: (\S+)/,
     buat: ([, nama]) => ({
-      judul: `Fungsi tidak dikenal: ${nama}`,
-      penjelasan: `SQLite tidak punya fungsi bernama \`${nama}\`.`,
-      saran: 'Periksa ejaannya. Ingat, setiap database punya fungsi yang sedikit berbeda (misalnya di SQLite memakai `substr`, `strftime`, dan `||` untuk menyambung teks).',
+      judul: `Fungsi \`${nama}\` tidak ada di SQLite`,
+      saran: 'Cek ejaannya. Contoh fungsi SQLite: `substr`, `strftime`, `round`.',
     }),
   },
   {
     pola: /^wrong number of arguments to function (\w+)\(\)/,
     buat: ([, nama]) => ({
-      judul: `Jumlah argumen fungsi salah: ${nama}()`,
-      penjelasan: `Fungsi ${nama}() dipanggil dengan jumlah isi (argumen) yang tidak sesuai.`,
-      saran: 'Lihat contoh pemakaian fungsi itu di cheatsheet, lalu sesuaikan isi di dalam kurungnya.',
+      judul: `Jumlah argumen \`${nama}()\` salah`,
+      saran: 'Cek isi di dalam kurungnya, lihat contoh pemakaiannya di cheatsheet.',
     }),
   },
   {
     pola: /^\d+\w* ORDER BY term out of range - should be between 1 and (\d+)/,
     buat: ([, maks]) => ({
       judul: 'Nomor kolom ORDER BY di luar batas',
-      penjelasan: `ORDER BY dengan angka berarti "urutkan berdasarkan kolom ke-sekian", dan query ini hanya punya ${maks} kolom.`,
-      saran: 'Pakai nomor antara 1 dan jumlah kolom di SELECT, atau tulis nama kolomnya langsung.',
+      saran: `Pakai nomor 1 sampai ${maks}, atau tulis nama kolomnya.`,
     }),
   },
   {
     pola: /^datatype mismatch/,
     buat: () => ({
       judul: 'Tipe data tidak cocok',
-      penjelasan: 'Nilai yang dimasukkan tidak sesuai tipe kolomnya, misalnya teks dimasukkan ke kolom id (INTEGER PRIMARY KEY).',
-      saran: 'Periksa tipe kolom di penjelajah tabel, lalu masukkan nilai yang sesuai (angka tanpa tanda kutip).',
+      saran: 'Isi kolom angka dengan angka tanpa tanda kutip.',
     }),
   },
 ];
@@ -240,8 +213,7 @@ export function terjemahkanError(asli: string, konteks: KonteksError = {}): Erro
   }
   return {
     judul: 'Query gagal dijalankan',
-    penjelasan: 'SQLite melaporkan error yang belum punya penjelasan dalam Bahasa Indonesia.',
-    saran: 'Baca pesan asli di bawah. Periksa juga ejaan, tanda kutip, dan koma di query Anda.',
+    saran: 'Cek ejaan, tanda kutip, dan koma. Detailnya ada di pesan asli SQLite.',
     asli,
     dikenali: false,
   };
@@ -263,16 +235,17 @@ function cariSalahKetik(k: KonteksError): { kata: string; benar: string } | null
   return null;
 }
 
+/** "Maksudnya `x`?" bila ada nama yang mirip; selain itu `tanpaTebakan(daftar)` atau `umum`. */
 function saranNama(
   nama: string,
   daftar: string[] | undefined,
-  jenis: string,
+  tanpaTebakan: (daftar: string[]) => string,
   umum: string,
 ): { saran: string; perbaikan?: Perbaikan } {
   if (!daftar || daftar.length === 0) return { saran: umum };
   const tebakan = palingMirip(nama.toLowerCase(), daftar);
-  if (tebakan) return { saran: `Mungkin maksud Anda \`${tebakan}\`?`, perbaikan: { dari: nama, ke: tebakan } };
-  return { saran: `${umum} ${jenis[0].toUpperCase() + jenis.slice(1)} yang tersedia: ${daftar.join(', ')}.` };
+  if (tebakan) return { saran: `Maksudnya \`${tebakan}\`?`, perbaikan: { dari: nama, ke: tebakan } };
+  return { saran: tanpaTebakan(daftar) };
 }
 
 /** "from" bila pengguna menulis dengan huruf kecil ("form"), selain itu "FROM". */

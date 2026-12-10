@@ -1,5 +1,6 @@
 import type { QueryResult, SqlValue } from '../../lib/db';
 import type { KonteksError, Perbaikan } from '../../lib/errors';
+import { Ikon } from '../../app/Ikon';
 import { ErrorView } from './ErrorView';
 import './results.css';
 
@@ -17,18 +18,24 @@ export function ResultTable({ result, konteks, onPerbaiki }: Props) {
 
   if (result.kolom.length === 0) {
     return (
-      <p className="hasil-info">
-        ✓ Perintah berhasil dijalankan. {result.barisBerubah} baris berubah.
+      <p className="hasil-sukses" role="status">
+        <Ikon nama="centang" />
+        <span>
+          <strong>Perintah berhasil dijalankan.</strong> {result.barisBerubah} baris berubah.
+        </span>
       </p>
     );
   }
 
   return (
-    <div className="hasil">
-      <p className="hasil-info">
-        {result.baris.length} baris
-        {result.baris.length === 0 && ' (tidak ada data yang cocok)'}
-      </p>
+    <div className="panel hasil">
+      <div className="panel-bar">
+        <span className="panel-title">Hasil</span>
+        <span className="hasil-info">
+          {result.baris.length} baris
+          {result.baris.length === 0 && ' (tidak ada data yang cocok)'}
+        </span>
+      </div>
       <div className="hasil-scroll">
         <table>
           <thead>

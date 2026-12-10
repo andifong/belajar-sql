@@ -13,18 +13,25 @@ export function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="app-title">Belajar SQL</span>
-        <nav aria-label="Navigasi utama">
-          {NAV.map((item) => (
-            <a
-              key={item.page}
-              href={item.href}
-              aria-current={route.page === item.page ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div className="app-header-inner">
+          <a href="#/" className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              SQL
+            </span>
+            <span className="brand-name">Belajar SQL</span>
+          </a>
+          <nav className="app-nav" aria-label="Navigasi utama">
+            {NAV.map((item) => (
+              <a
+                key={item.page}
+                href={item.href}
+                aria-current={route.page === item.page ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
       <main className="app-main">
         <Page route={route} />
@@ -38,15 +45,30 @@ function Page({ route }: { route: Route }) {
     case 'dashboard':
       return (
         <>
-          <h1>Dashboard</h1>
-          <p>Progres belajar akan tampil di sini.</p>
+          <header className="page-head">
+            <p className="eyebrow">Progres belajar</p>
+            <h1>Dashboard</h1>
+            <p className="page-lead">Ringkasan progres, materi yang sedang dikerjakan, dan lencana.</p>
+          </header>
+          <div className="panel segera">
+            <strong>Segera hadir</strong>
+            Dashboard dibuat setelah materi dan latihan siap. Sementara itu, coba{' '}
+            <a href="#/playground">Playground</a>.
+          </div>
         </>
       );
     case 'materi':
       return (
         <>
-          <h1>Materi</h1>
-          <p>Daftar materi akan tampil di sini.</p>
+          <header className="page-head">
+            <p className="eyebrow">Dasar · Menengah · Lanjutan</p>
+            <h1>Materi</h1>
+            <p className="page-lead">21 materi SQL lengkap dengan penjelasan singkat dan latihan.</p>
+          </header>
+          <div className="panel segera">
+            <strong>Segera hadir</strong>
+            Materi sedang disiapkan. Sementara itu, coba <a href="#/playground">Playground</a>.
+          </div>
         </>
       );
     case 'playground':

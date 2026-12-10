@@ -34,7 +34,7 @@ describe('ResultTable', () => {
 
   it('perintah tanpa tabel hasil menampilkan jumlah baris yang berubah', () => {
     render(<ResultTable result={{ ok: true, kolom: [], baris: [], barisBerubah: 3 }} />);
-    expect(screen.getByText(/berhasil dijalankan.*3 baris berubah/i)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/berhasil dijalankan.*3 baris berubah/i);
   });
 
   it('menampilkan error dalam Bahasa Indonesia, saran, dan pesan asli', () => {
@@ -45,8 +45,8 @@ describe('ResultTable', () => {
       />,
     );
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Tabel tidak ditemukan: produkk');
-    expect(alert).toHaveTextContent('Mungkin maksud Anda produk?');
+    expect(alert).toHaveTextContent('Tabel produkk tidak ada');
+    expect(alert).toHaveTextContent('Maksudnya produk?');
     expect(within(alert).getByText('produk', { selector: 'code' })).toBeInTheDocument();
     expect(within(alert).getByText('Pesan asli SQLite')).toBeInTheDocument();
     expect(alert).toHaveTextContent('no such table: produkk');

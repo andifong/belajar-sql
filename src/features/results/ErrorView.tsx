@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { Ikon } from '../../app/Ikon';
 import { terjemahkanError, type KonteksError, type Perbaikan } from '../../lib/errors';
 import './results.css';
 
@@ -9,26 +10,45 @@ type Props = {
   onPerbaiki?: (perbaikan: Perbaikan) => void;
 };
 
+/** Error dalam dua bagian: apa yang salah, lalu kotak saran (dengan tombol bila bisa diperbaiki otomatis). */
 export function ErrorView({ pesan, konteks, onPerbaiki }: Props) {
   const t = terjemahkanError(pesan, konteks);
+  const perbaikan = onPerbaiki ? t.perbaikan : undefined;
+
   return (
     <div role="alert" className="hasil-error">
-      <strong className="hasil-error-judul">❌ {t.judul}</strong>
-      <p>
-        <Kode teks={t.penjelasan} />
-      </p>
-      <p className="hasil-error-saran">
-        💡 <Kode teks={t.saran} />
-      </p>
-      {t.perbaikan && onPerbaiki && (
-        <button
-          className="tombol-perbaiki"
-          aria-label={`Perbaiki: ganti ${t.perbaikan.dari} menjadi ${t.perbaikan.ke}`}
-          onClick={() => onPerbaiki(t.perbaikan!)}
-        >
-          ✓ Perbaiki: <code>{t.perbaikan.dari}</code> → <code>{t.perbaikan.ke}</code>
-        </button>
-      )}
+      <div className="hasil-error-kepala">
+        <span className="hasil-error-ikon">
+          <Ikon nama="x" />
+        </span>
+        <div>
+          <span className="hasil-error-label">Ada yang salah</span>
+          <p className="hasil-error-judul">
+            <Kode teks={t.judul} />
+          </p>
+        </div>
+      </div>
+
+      <div className="hasil-error-saran">
+        <span className="lampu">
+          <Ikon nama="lampu" />
+        </span>
+        <span className="hasil-error-saran-teks">
+          <span className="hasil-error-label saran">Saran</span>
+          <Kode teks={t.saran} />
+        </span>
+        {perbaikan && (
+          <button
+            className="tombol-perbaiki"
+            aria-label={`Perbaiki: ganti ${perbaikan.dari} menjadi ${perbaikan.ke}`}
+            onClick={() => onPerbaiki!(perbaikan)}
+          >
+            <Ikon nama="centang" />
+            Perbaiki
+          </button>
+        )}
+      </div>
+
       <details open={!t.dikenali}>
         <summary>Pesan asli SQLite</summary>
         <pre>{t.asli}</pre>

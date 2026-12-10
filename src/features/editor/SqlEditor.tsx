@@ -1,7 +1,9 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { basicSetup } from 'codemirror';
 import { sql, SQLite } from '@codemirror/lang-sql';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { Prec } from '@codemirror/state';
+import { tags } from '@lezer/highlight';
 import { EditorView, keymap } from '@codemirror/view';
 import './sql-editor.css';
 
@@ -21,15 +23,31 @@ export type SqlEditorHandle = {
   setValue: (value: string) => void;
 };
 
+/** Warna sintaks memakai token tema, sehingga terbaca jelas di mode terang maupun gelap. */
+const warnaSintaks = HighlightStyle.define([
+  { tag: tags.keyword, color: 'var(--hl-keyword)', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--hl-string)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--hl-number)' },
+  { tag: [tags.function(tags.variableName), tags.standard(tags.name)], color: 'var(--hl-function)' },
+  { tag: [tags.typeName, tags.className], color: 'var(--hl-function)' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: 'var(--hl-comment)', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.punctuation, tags.separator, tags.paren], color: 'var(--hl-operator)' },
+]);
+
 const theme = EditorView.theme({
   '&': { backgroundColor: 'var(--surface)', color: 'var(--text)', fontSize: '15px' },
-  '.cm-content': { fontFamily: 'ui-monospace, Consolas, monospace', minHeight: '120px' },
+  '.cm-content': { fontFamily: 'var(--font-mono)', minHeight: '140px', padding: '8px 0' },
   '.cm-gutters': {
     backgroundColor: 'var(--surface)',
     color: 'var(--muted)',
-    borderRight: '1px solid var(--border)',
+    border: 'none',
   },
-  '&.cm-focused': { outline: '2px solid var(--accent)' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },
+  '&.cm-editor .cm-matchingBracket': {
+    backgroundColor: 'var(--accent-soft)',
+    outline: '1px solid var(--accent)',
+  },
   // Warna bawaan sorotan baris aktif dan seleksi terlalu terang, sehingga teks sulit dibaca di mode gelap.
   // Selektor "&.cm-editor ..." sengaja dibuat lebih spesifik daripada aturan bawaan tema terang CodeMirror.
   '&.cm-editor .cm-activeLine, &.cm-editor .cm-activeLineGutter': {
@@ -64,6 +82,9 @@ export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL',
         basicSetup,
         sql({ dialect: SQLite, upperCaseKeywords: true }),
         theme,
+        syntaxHighlighting(warnaSintaks),
+        // Query panjang turun ke baris berikutnya, jadi tidak perlu digeser ke samping (penting di HP).
+        EditorView.lineWrapping,
         EditorView.contentAttributes.of({ 'aria-label': label }),
         Prec.highest(
           keymap.of([{ key: 'Mod-Enter', run: () => (callbacks.current.onRun(), true) }]),
