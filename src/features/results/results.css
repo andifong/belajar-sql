@@ -64,6 +64,17 @@
   background: var(--surface);
 }
 
+.tombol-perbaiki {
+  margin-top: 10px;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tombol-perbaiki code {
+  color: var(--text);
+}
+
 .hasil-error details {
   margin-top: 10px;
   font-size: 13px;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { terjemahkanError } from '../../src/lib/errors';
+import { terapkanPerbaikan, terjemahkanError } from '../../src/lib/errors';
 
 const TABEL = ['kategori', 'produk', 'pelanggan', 'pesanan', 'detail_pesanan'];
 const KOLOM = ['id', 'nama', 'harga', 'stok', 'kota', 'email', 'tanggal', 'status'];
@@ -98,6 +98,57 @@ describe('terjemahkanError: saran yang lebih pintar', () => {
     const t = terjemahkanError('table kategori has 2 columns but 1 values were supplied');
     expect(t.penjelasan).toContain('2 kolom');
     expect(t.penjelasan).toContain('1 nilai');
+  });
+});
+
+describe('terjemahkanError: perbaikan otomatis', () => {
+  it('salah ketik tabel → perbaikan ke nama tabel yang mirip', () => {
+    const t = terjemahkanError('no such table: produkk', { tabel: TABEL });
+    expect(t.perbaikan).toEqual({ dari: 'produkk', ke: 'produk' });
+  });
+
+  it('salah ketik kolom → perbaikan ke nama kolom yang mirip', () => {
+    const t = terjemahkanError('no such column: hargaa', { kolom: KOLOM });
+    expect(t.perbaikan).toEqual({ dari: 'hargaa', ke: 'harga' });
+  });
+
+  it('salah ketik kata kunci → perbaikan dengan gaya huruf yang sama', () => {
+    expect(terjemahkanError('near "SELEC": syntax error').perbaikan).toEqual({
+      dari: 'SELEC',
+      ke: 'SELECT',
+    });
+    expect(
+      terjemahkanError('near "produk": syntax error', { sql: 'select nama form produk' }).perbaikan,
+    ).toEqual({ dari: 'form', ke: 'from' });
+  });
+
+  it('tidak ada perbaikan bila tidak ada tebakan yang meyakinkan', () => {
+    expect(terjemahkanError('no such table: barang', { tabel: TABEL }).perbaikan).toBeUndefined();
+    expect(terjemahkanError('no such column: x.id', { kolom: KOLOM }).perbaikan).toBeUndefined();
+    expect(terjemahkanError('FOREIGN KEY constraint failed').perbaikan).toBeUndefined();
+  });
+});
+
+describe('terapkanPerbaikan', () => {
+  it('mengganti kata utuh di semua tempat', () => {
+    expect(
+      terapkanPerbaikan('SELECT * FROM produkk JOIN x ON x.id = produkk.id', {
+        dari: 'produkk',
+        ke: 'produk',
+      }),
+    ).toBe('SELECT * FROM produk JOIN x ON x.id = produk.id');
+  });
+
+  it('tidak mengganti potongan kata lain', () => {
+    expect(terapkanPerbaikan('SELECT form_id, form FROM t', { dari: 'form', ke: 'from' })).toBe(
+      'SELECT form_id, from FROM t',
+    );
+  });
+
+  it('tidak mengubah teks di dalam tanda kutip', () => {
+    expect(
+      terapkanPerbaikan("SELECT nama FORM produk WHERE nama = 'FORM'", { dari: 'FORM', ke: 'FROM' }),
+    ).toBe("SELECT nama FROM produk WHERE nama = 'FORM'");
   });
 });
 

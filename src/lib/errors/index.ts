@@ -6,12 +6,17 @@ export type ErrorTerjemahan = {
   asli: string;
   /** false bila pesan belum punya terjemahan khusus. */
   dikenali: boolean;
+  /** Perbaikan salah ketik yang bisa diterapkan otomatis ke query, bila ada tebakan yang meyakinkan. */
+  perbaikan?: Perbaikan;
 };
+
+/** Ganti kata `dari` menjadi `ke` di query. */
+export type Perbaikan = { dari: string; ke: string };
 
 /** Query yang dijalankan serta nama tabel dan kolom yang ada, supaya saran bisa menebak salah ketik. */
 export type KonteksError = { sql?: string; tabel?: string[]; kolom?: string[] };
 
-type Isi = Pick<ErrorTerjemahan, 'judul' | 'penjelasan' | 'saran'>;
+type Isi = Pick<ErrorTerjemahan, 'judul' | 'penjelasan' | 'saran' | 'perbaikan'>;
 type Aturan = { pola: RegExp; buat: (m: RegExpMatchArray, k: KonteksError) => Isi };
 
 const KATA_KUNCI = [
@@ -35,7 +40,7 @@ const ATURAN: Aturan[] = [
     buat: ([, nama], k) => ({
       judul: `Tabel tidak ditemukan: ${nama}`,
       penjelasan: `Tidak ada tabel bernama \`${nama}\` di database.`,
-      saran: saranNama(nama, k.tabel, 'tabel', 'Periksa ejaan nama tabel.'),
+      ...saranNama(nama, k.tabel, 'tabel', 'Periksa ejaan nama tabel.'),
     }),
   },
   {
@@ -50,11 +55,17 @@ const ATURAN: Aturan[] = [
           saran: `Pastikan \`${alias}\` adalah nama tabel di FROM/JOIN atau alias yang sudah dibuat (misalnya \`FROM produk p\` membuat alias \`p\`).`,
         };
       }
+      const { saran, perbaikan } = saranNama(
+        nama,
+        k.kolom,
+        'kolom',
+        'Periksa ejaan nama kolom, atau lihat struktur tabel di penjelajah tabel.',
+      );
       return {
         judul: `Kolom tidak ditemukan: ${nama}`,
         penjelasan: `Tidak ada kolom bernama \`${nama}\` di tabel yang dipakai query ini.`,
-        saran: saranNama(nama, k.kolom, 'kolom', 'Periksa ejaan nama kolom, atau lihat struktur tabel di penjelajah tabel.') +
-          ' Kalau maksudnya teks biasa, apit dengan tanda kutip tunggal: `\'teks\'`.',
+        saran: saran + ' Kalau maksudnya teks biasa, apit dengan tanda kutip tunggal: `\'teks\'`.',
+        perbaikan,
       };
     },
   },
@@ -63,12 +74,16 @@ const ATURAN: Aturan[] = [
     buat: ([, dekat], k) => {
       const tebakan = palingMirip(dekat.toUpperCase(), KATA_KUNCI);
       const salahKetik = tebakan && tebakan !== dekat.toUpperCase() ? { kata: dekat, benar: tebakan } : cariSalahKetik(k);
+      const perbaikan = salahKetik
+        ? { dari: salahKetik.kata, ke: ikutiGayaHuruf(salahKetik.benar, salahKetik.kata) }
+        : undefined;
       return {
         judul: 'Penulisan SQL salah',
         penjelasan: `SQLite bingung membaca query di dekat \`${dekat}\`.`,
-        saran: salahKetik
-          ? `Ada \`${salahKetik.kata}\` di query. Mungkin maksud Anda \`${salahKetik.benar}\`?`
+        saran: perbaikan
+          ? `Ada \`${perbaikan.dari}\` di query. Mungkin maksud Anda \`${perbaikan.ke}\`?`
           : 'Periksa ejaan kata kunci, koma di antara kolom, dan urutan klausa (SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT).',
+        perbaikan,
       };
     },
   },
@@ -248,11 +263,35 @@ function cariSalahKetik(k: KonteksError): { kata: string; benar: string } | null
   return null;
 }
 
-function saranNama(nama: string, daftar: string[] | undefined, jenis: string, umum: string): string {
-  if (!daftar || daftar.length === 0) return umum;
+function saranNama(
+  nama: string,
+  daftar: string[] | undefined,
+  jenis: string,
+  umum: string,
+): { saran: string; perbaikan?: Perbaikan } {
+  if (!daftar || daftar.length === 0) return { saran: umum };
   const tebakan = palingMirip(nama.toLowerCase(), daftar);
-  if (tebakan) return `Mungkin maksud Anda \`${tebakan}\`?`;
-  return `${umum} ${jenis[0].toUpperCase() + jenis.slice(1)} yang tersedia: ${daftar.join(', ')}.`;
+  if (tebakan) return { saran: `Mungkin maksud Anda \`${tebakan}\`?`, perbaikan: { dari: nama, ke: tebakan } };
+  return { saran: `${umum} ${jenis[0].toUpperCase() + jenis.slice(1)} yang tersedia: ${daftar.join(', ')}.` };
+}
+
+/** "from" bila pengguna menulis dengan huruf kecil ("form"), selain itu "FROM". */
+function ikutiGayaHuruf(kataKunci: string, contoh: string): string {
+  return contoh === contoh.toLowerCase() ? kataKunci.toLowerCase() : kataKunci.toUpperCase();
+}
+
+/**
+ * Menerapkan perbaikan ke query: mengganti setiap kata utuh `dari` (huruf besar/kecil diabaikan)
+ * menjadi `ke`, kecuali yang berada di dalam teks bertanda kutip tunggal.
+ */
+export function terapkanPerbaikan(sql: string, { dari, ke }: Perbaikan): string {
+  const escaped = dari.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const kata = new RegExp(`(?<![\\w])${escaped}(?![\\w])`, 'gi');
+  // Pisahkan teks bertanda kutip ('...') supaya isinya tidak ikut diganti.
+  return sql
+    .split(/('(?:[^']|'')*'?)/)
+    .map((bagian) => (bagian.startsWith("'") ? bagian : bagian.replace(kata, ke)))
+    .join('');
 }
 
 /** Kandidat dengan jarak edit terkecil, asal cukup dekat (maks. 1/3 panjang kata, minimal 1). */

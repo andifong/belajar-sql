@@ -15,6 +15,11 @@ function setEditorText(text: string) {
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
 }
 
+function getEditorText() {
+  const dom = document.querySelector('.cm-editor') as HTMLElement;
+  return EditorView.findFromDOM(dom)!.state.doc.toString();
+}
+
 async function renderReady() {
   render(<Playground loadEngine={loadEngine} />);
   const jalankan = screen.getByRole('button', { name: 'Jalankan' });
@@ -53,6 +58,24 @@ describe('Playground', () => {
 
     fireEvent.click(jalankan);
     expect(await screen.findByRole('table')).toHaveTextContent('50');
+  });
+
+  it('tombol Perbaiki membetulkan salah ketik di editor lalu menjalankan ulang', async () => {
+    const jalankan = await renderReady();
+    setEditorText('SELECT nama FORM produkk;');
+    fireEvent.click(jalankan);
+
+    // Langkah 1: FORM → FROM
+    fireEvent.click(await screen.findByRole('button', { name: 'Perbaiki: ganti FORM menjadi FROM' }));
+    expect(getEditorText()).toBe('SELECT nama FROM produkk;');
+
+    // Langkah 2: produkk → produk, lalu query berhasil
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Perbaiki: ganti produkk menjadi produk' }),
+    );
+    expect(getEditorText()).toBe('SELECT nama FROM produk;');
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('Ctrl+Enter di editor menjalankan query', async () => {

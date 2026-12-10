@@ -1,17 +1,18 @@
 import type { QueryResult, SqlValue } from '../../lib/db';
-import type { KonteksError } from '../../lib/errors';
+import type { KonteksError, Perbaikan } from '../../lib/errors';
 import { ErrorView } from './ErrorView';
 import './results.css';
 
 type Props = {
   result: QueryResult;
-  /** Nama tabel/kolom yang ada, untuk saran perbaikan saat error. */
+  /** Query dan nama tabel/kolom yang ada, untuk saran perbaikan saat error. */
   konteks?: KonteksError;
+  onPerbaiki?: (perbaikan: Perbaikan) => void;
 };
 
-export function ResultTable({ result, konteks }: Props) {
+export function ResultTable({ result, konteks, onPerbaiki }: Props) {
   if (!result.ok) {
-    return <ErrorView pesan={result.error} konteks={konteks} />;
+    return <ErrorView pesan={result.error} konteks={konteks} onPerbaiki={onPerbaiki} />;
   }
 
   if (result.kolom.length === 0) {

@@ -1,8 +1,15 @@
 import { Fragment } from 'react';
-import { terjemahkanError, type KonteksError } from '../../lib/errors';
+import { terjemahkanError, type KonteksError, type Perbaikan } from '../../lib/errors';
 import './results.css';
 
-export function ErrorView({ pesan, konteks }: { pesan: string; konteks?: KonteksError }) {
+type Props = {
+  pesan: string;
+  konteks?: KonteksError;
+  /** Bila diisi dan ada tebakan perbaikan, muncul tombol untuk menerapkannya ke editor. */
+  onPerbaiki?: (perbaikan: Perbaikan) => void;
+};
+
+export function ErrorView({ pesan, konteks, onPerbaiki }: Props) {
   const t = terjemahkanError(pesan, konteks);
   return (
     <div role="alert" className="hasil-error">
@@ -13,6 +20,15 @@ export function ErrorView({ pesan, konteks }: { pesan: string; konteks?: Konteks
       <p className="hasil-error-saran">
         💡 <Kode teks={t.saran} />
       </p>
+      {t.perbaikan && onPerbaiki && (
+        <button
+          className="tombol-perbaiki"
+          aria-label={`Perbaiki: ganti ${t.perbaikan.dari} menjadi ${t.perbaikan.ke}`}
+          onClick={() => onPerbaiki(t.perbaikan!)}
+        >
+          ✓ Perbaiki: <code>{t.perbaikan.dari}</code> → <code>{t.perbaikan.ke}</code>
+        </button>
+      )}
       <details open={!t.dikenali}>
         <summary>Pesan asli SQLite</summary>
         <pre>{t.asli}</pre>

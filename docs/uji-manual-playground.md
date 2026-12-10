@@ -41,6 +41,7 @@ Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa
 | C5d | `SELECT id FROM produk JOIN kategori ON produk.kategori_id = kategori.id;` | ❌ **Nama kolom ambigu: id** · 💡 tulis `produk.id` atau `p.id` |
 | C5e | `SELECT nama FROM produk WHERE harga > AVG(harga);` | ❌ **Fungsi agregat di tempat yang salah: AVG()** · 💡 pakai HAVING atau subquery |
 | C5f | `SELECT nama FROM produk WHERE nama = 'abc;` | ❌ **Tanda kutip belum ditutup** |
+| C5g | `select nama, hargaa form produkk`, lalu klik tombol **✓ Perbaiki** sampai tidak ada error | Tiga kali klik: `form → from`, `produkk → produk`, `hargaa → harga`. Editor menjadi `select nama, harga from produk` (huruf kecil tetap), dan tabel 24 baris tampil |
 | C6 | `UPDATE produk SET stok = stok + 10 WHERE kategori_id = 4;` | "✓ Perintah berhasil dijalankan. **4 baris berubah.**" |
 | C7 | `INSERT INTO pelanggan (nama, kota, tanggal_daftar) VALUES ('Tes', 'Bogor', '2024-09-01'); SELECT COUNT(*) FROM pelanggan;` | Dua perintah sekaligus, dan yang tampil hasil SELECT terakhir: **21** |
 | C8 | `DROP TABLE detail_pesanan;` | "✓ Perintah berhasil dijalankan. 0 baris berubah." |

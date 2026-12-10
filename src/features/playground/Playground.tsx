@@ -3,8 +3,8 @@ import type { SqlJsStatic } from 'sql.js';
 import { createDb, runQuery, type Database, type QueryResult } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
 import { bacaSkema, type Skema } from '../../lib/db/schema';
-import type { KonteksError } from '../../lib/errors';
-import { SqlEditor } from '../editor/SqlEditor';
+import { terapkanPerbaikan, type KonteksError, type Perbaikan } from '../../lib/errors';
+import { SqlEditor, type SqlEditorHandle } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
 import './playground.css';
 
@@ -27,6 +27,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   const [konteks, setKonteks] = useState<KonteksError | undefined>();
   const sqlRef = useRef(QUERY_AWAL);
   const dbRef = useRef<Database | null>(null);
+  const editorRef = useRef<SqlEditorHandle>(null);
 
   useEffect(() => {
     let aktif = true;
@@ -56,6 +57,14 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
     setKonteks(hasil.ok ? undefined : { sql: sqlRef.current, ...konteksDariSkema(bacaSkema(db)) });
   }
 
+  /** Menerapkan perbaikan salah ketik ke editor, lalu langsung menjalankan ulang query. */
+  function perbaiki(perbaikan: Perbaikan) {
+    const baru = terapkanPerbaikan(sqlRef.current, perbaikan);
+    sqlRef.current = baru;
+    editorRef.current?.setValue(baru);
+    jalankan();
+  }
+
   function reset() {
     if (!engine) return;
     dbRef.current?.close();
@@ -74,6 +83,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
       </p>
 
       <SqlEditor
+        ref={editorRef}
         initialValue={QUERY_AWAL}
         onChange={(v) => (sqlRef.current = v)}
         onRun={jalankan}
@@ -97,7 +107,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
         </div>
       )}
       {info && <p className="hasil-info">✓ {info}</p>}
-      {result && <ResultTable result={result} konteks={konteks} />}
+      {result && <ResultTable result={result} konteks={konteks} onPerbaiki={perbaiki} />}
     </section>
   );
 }

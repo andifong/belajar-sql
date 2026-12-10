@@ -47,6 +47,7 @@ Setiap materi berisi:
 - Tombol **Jalankan** dan pintasan `Ctrl+Enter` (atau `Cmd+Enter`).
 - Hasil query tampil sebagai tabel (bisa digulir). Ada info jumlah baris, dan `NULL` ditandai dengan jelas.
 - Error diterjemahkan ke Bahasa Indonesia yang mudah dipahami, disertai pesan asli SQLite (bisa dilipat).
+- Bila error disebabkan salah ketik nama tabel, kolom, atau kata kunci, muncul tombol **✓ Perbaiki** yang membetulkan kata itu di editor lalu langsung menjalankan ulang query. *(Ditambahkan atas permintaan pengguna, 2026-12-10.)*
 
 ### 3. Cek jawaban otomatis
 - Query pengguna dan query kunci sama-sama dijalankan di salinan database yang masih bersih.

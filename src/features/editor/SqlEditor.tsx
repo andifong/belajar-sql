@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { basicSetup } from 'codemirror';
 import { sql, SQLite } from '@codemirror/lang-sql';
 import { Prec } from '@codemirror/state';
@@ -12,6 +12,13 @@ type Props = {
   /** Dipanggil saat menekan Ctrl+Enter (atau Cmd+Enter di Mac). */
   onRun: () => void;
   label?: string;
+  ref?: Ref<SqlEditorHandle>;
+};
+
+/** Aksi yang bisa dipanggil dari luar, misalnya oleh tombol "Perbaiki". */
+export type SqlEditorHandle = {
+  /** Mengganti seluruh isi editor (onChange ikut terpanggil). */
+  setValue: (value: string) => void;
 };
 
 const theme = EditorView.theme({
@@ -33,8 +40,18 @@ const theme = EditorView.theme({
   },
 });
 
-export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL' }: Props) {
+export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL', ref }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    setValue(value) {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
+      view.focus();
+    },
+  }));
   // Simpan callback terbaru di ref supaya editor tidak perlu dibuat ulang tiap render.
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
@@ -56,7 +73,11 @@ export function SqlEditor({ initialValue, onChange, onRun, label = 'Editor SQL' 
         }),
       ],
     });
-    return () => view.destroy();
+    viewRef.current = view;
+    return () => {
+      viewRef.current = null;
+      view.destroy();
+    };
     // Editor hanya dibuat sekali; initialValue dan label sengaja tidak jadi dependensi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
