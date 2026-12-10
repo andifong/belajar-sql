@@ -1,0 +1,24 @@
+.playground-intro {
+  color: var(--muted);
+}
+
+.playground-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.playground-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+kbd {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}

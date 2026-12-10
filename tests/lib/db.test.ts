@@ -113,6 +113,25 @@ describe('runQuery', () => {
     expect(result).toMatchObject({ ok: true, kolom: ['jumlah'], baris: [[7]] });
   });
 
+  it('DROP TABLE berhasil dan tabelnya benar-benar hilang', () => {
+    const db = createDb(SQL);
+    expect(runQuery(db, 'DROP TABLE detail_pesanan;')).toEqual({
+      ok: true,
+      kolom: [],
+      baris: [],
+      barisBerubah: 0,
+    });
+    expect(runQuery(db, 'SELECT * FROM detail_pesanan').ok).toBe(false);
+  });
+
+  it('CREATE TABLE lalu INSERT ke tabel baru dalam satu kali jalan', () => {
+    const result = runQuery(
+      createDb(SQL),
+      "CREATE TABLE catatan (isi TEXT); INSERT INTO catatan VALUES ('a'), ('b');",
+    );
+    expect(result).toEqual({ ok: true, kolom: [], baris: [], barisBerubah: 2 });
+  });
+
   it('query kosong dianggap error yang jelas', () => {
     const result = runQuery(createDb(SQL), '   ');
     expect(result.ok).toBe(false);

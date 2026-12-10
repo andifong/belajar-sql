@@ -1,6 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import initSqlJs from 'sql.js';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/app/App';
+
+// Di Node, muat sql.js dengan cara Node (bukan lewat URL .wasm untuk browser).
+vi.mock('../../src/lib/db/engine', () => ({ loadEngine: () => initSqlJs() }));
 
 function goTo(hash: string) {
   act(() => {

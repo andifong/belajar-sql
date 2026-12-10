@@ -23,28 +23,29 @@ export function runQuery(db: Database, sql: string): QueryResult {
   if (sql.trim() === '') {
     return { ok: false, error: 'Query masih kosong.' };
   }
+  // Setiap perintah dijalankan tepat satu kali. Nama kolom dibaca dari statement-nya langsung,
+  // jadi SELECT yang hasilnya kosong tetap punya nama kolom (db.exec() tidak memberikannya).
+  let hasil: { kolom: string[]; baris: SqlValue[][] } | null = null;
+  const sebelum = totalChanges(db);
   try {
-    const results = db.exec(sql);
-    const barisBerubah = db.getRowsModified();
-    const last = results.at(-1);
-    if (last) {
-      return { ok: true, kolom: last.columns, baris: last.values, barisBerubah: 0 };
+    for (const stmt of db.iterateStatements(sql)) {
+      try {
+        const kolom = stmt.getColumnNames();
+        const baris: SqlValue[][] = [];
+        while (stmt.step()) baris.push(stmt.get());
+        if (kolom.length > 0) hasil = { kolom, baris };
+      } finally {
+        stmt.free();
+      }
     }
-    // db.exec() tidak mengembalikan apa pun untuk SELECT yang hasilnya kosong,
-    // jadi nama kolom perintah terakhir dibaca ulang lewat prepared statement.
-    const kolom = lastStatementColumns(db, sql);
-    if (kolom.length > 0) return { ok: true, kolom, baris: [], barisBerubah: 0 };
-    return { ok: true, kolom: [], baris: [], barisBerubah };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+  if (hasil) return { ok: true, ...hasil, barisBerubah: 0 };
+  return { ok: true, kolom: [], baris: [], barisBerubah: totalChanges(db) - sebelum };
 }
 
-function lastStatementColumns(db: Database, sql: string): string[] {
-  let kolom: string[] = [];
-  for (const stmt of db.iterateStatements(sql)) {
-    kolom = stmt.getColumnNames();
-    stmt.free();
-  }
-  return kolom;
+/** Jumlah baris yang diubah INSERT/UPDATE/DELETE sejak database dibuka (tidak terpengaruh CREATE/DROP). */
+function totalChanges(db: Database): number {
+  return db.exec('SELECT total_changes()')[0].values[0][0] as number;
 }

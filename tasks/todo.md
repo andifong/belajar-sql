@@ -31,12 +31,17 @@ Verifikasi standar untuk setiap tugas (selain yang disebut khusus): `npm test`, 
 **Catatan:** file `.wasm` tidak disalin ke `public/`, tetapi diimpor dengan `?url` sehingga Vite yang menyertakannya ke hasil build. Hasil build-nya baru diuji di T3, karena di T3 mesin ini pertama kali dipakai oleh app.
 **Ukuran:** M
 
-### T3: Playground
+### T3: Playground ✅ (selesai 2026-12-10)
 **Deskripsi:** Halaman playground berisi editor CodeMirror 6 dengan highlight SQL, tombol Jalankan, pintasan Ctrl/Cmd+Enter, tabel hasil (jumlah baris dan penanda NULL), pesan error mentah, serta tombol Reset database.
 **Kriteria:**
-- [ ] `SELECT * FROM produk;` menampilkan tabel hasil
-- [ ] `DROP TABLE produk;` lalu Reset membuat tabel `produk` kembali ada
-- [ ] Query dengan error menampilkan pesan error tanpa membuat app crash
+- [x] `SELECT * FROM produk;` menampilkan tabel hasil
+- [x] `DROP TABLE detail_pesanan;` lalu Reset membuat tabel itu kembali ada. `DROP TABLE produk` ditolak oleh foreign key, dan itu perilaku yang benar.
+- [x] Query dengan error menampilkan pesan error tanpa membuat app crash
+**Catatan:**
+- Diuji di `npm run preview` (hasil build): file `.wasm` termuat.
+- Ditemukan dan diperbaiki: `runQuery` sempat menjalankan ulang perintah (DROP jadi error), dan jumlah "baris berubah" ikut terbawa dari perintah CREATE/DROP sebelumnya.
+- Untuk T16: warna kata kunci SQL kurang kontras di mode gelap.
+- Untuk T16/T23: bundle JS ±727 kB, perlu dipecah (lazy-load CodeMirror/sql.js).
 **Verifikasi:** standar + `npm run build && npm run preview` lalu dicoba di browser (memastikan `.wasm` termuat setelah build)
 **Dependensi:** T2
 **File:** `src/features/playground/Playground.tsx`, `src/features/editor/SqlEditor.tsx`, `src/features/results/ResultTable.tsx`

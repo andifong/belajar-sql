@@ -1,0 +1,55 @@
+.hasil-info {
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hasil-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.hasil table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-size: 14px;
+}
+
+.hasil th,
+.hasil td {
+  padding: 6px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.hasil th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.nilai-null {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 12px;
+}
+
+.hasil-error {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--danger);
+  background: var(--danger-bg);
+}
+
+.hasil-error pre {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  font-size: 13px;
+}

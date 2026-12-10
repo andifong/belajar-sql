@@ -1,3 +1,4 @@
+import { Playground } from '../features/playground/Playground';
 import { useRoute, type Route } from './route';
 
 const NAV: { page: Route['page']; label: string; href: string }[] = [
@@ -49,11 +50,6 @@ function Page({ route }: { route: Route }) {
         </>
       );
     case 'playground':
-      return (
-        <>
-          <h1>Playground</h1>
-          <p>Editor SQL bebas akan tampil di sini.</p>
-        </>
-      );
+      return <Playground />;
   }
 }
