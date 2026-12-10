@@ -256,13 +256,13 @@ Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan 
 ## Fase 7: Rilis
 
 ### T23: Uji akhir dan deploy
-**Deskripsi:** Periksa semua Success Criteria di SPEC.md satu per satu, jalankan `npm run build && npm run preview` lalu uji di 360px dan 1280px. Tulis README berisi cara menjalankan dan langkah deploy. Setelah pengguna memilih hosting, bantu pengguna mengunggah `dist/`. Akun hosting dibuat sendiri oleh pengguna.
+**Deskripsi:** Periksa semua Success Criteria di SPEC.md satu per satu, jalankan `npm run build && npm run preview` lalu uji di 360px dan 1280px. Tulis README berisi cara menjalankan dan cara deploy. Tambahkan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang menjalankan tes, build, lalu deploy ke GitHub Pages, dan aktifkan Pages di repositori.
 **Kriteria:**
 - [ ] Sembilan Success Criteria di SPEC.md tercentang, masing-masing dengan bukti (hasil tes atau pengecekan manual)
-- [ ] App berjalan dari URL hosting di laptop dan HP
-**Verifikasi:** standar + uji di URL hosting
+- [ ] App berjalan dari `https://andifong.github.io/belajar-sql/` di laptop dan HP
+**Verifikasi:** standar + workflow Actions hijau + uji di URL tersebut
 **Dependensi:** semua tugas
-**File:** `README.md`
+**File:** `README.md`, `.github/workflows/deploy.yml`
 **Ukuran:** S
 
 ### ✅ Checkpoint akhir

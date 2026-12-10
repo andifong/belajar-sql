@@ -103,4 +103,8 @@ Daftar tugas rinci ada di `tasks/todo.md`.
 
 ## Open Questions
 
-- Hosting (Netlify Drop atau Cloudflare Pages) diputuskan di T23.
+- Tidak ada. Hosting sudah diputuskan: GitHub Pages lewat GitHub Actions (dikerjakan di T23).
+
+## Repositori
+
+- https://github.com/andifong/belajar-sql (publik). Satu commit per tugas, lalu push ke `main`.

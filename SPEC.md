@@ -1,12 +1,12 @@
 # Spec: Belajar SQL Interaktif — V1
 
-Status: disetujui (2026-12-10). Pertanyaan terbuka 1, 2, dan 4 memakai pilihan default (React, toko online Indonesia, "Belajar SQL"). Pertanyaan 3 (hosting) diputuskan saat rilis.
+Status: disetujui (2026-12-10). Pertanyaan terbuka 1, 2, dan 4 memakai pilihan default (React, toko online Indonesia, "Belajar SQL"). Pertanyaan 3 (hosting): **GitHub Pages** dari repositori publik `andifong/belajar-sql`.
 
 ## Asumsi (koreksi bila salah)
 
 1. Web app statis (tanpa backend). Semua query dijalankan di browser memakai **sql.js** (SQLite versi WebAssembly).
 2. Dibangun dengan **React + TypeScript + Vite**. Node.js v26 sudah terpasang di laptop.
-3. Hosting gratis lewat **Netlify Drop** atau **Cloudflare Pages (direct upload)**: cukup unggah folder `dist/`, tanpa git.
+3. Hosting gratis lewat **GitHub Pages** (repositori publik `andifong/belajar-sql`). Deploy otomatis dengan GitHub Actions setiap kali ada push ke `main`.
 4. Data contoh bertema **toko online Indonesia**: pelanggan, produk, kategori, pesanan, detail pesanan.
 5. Target browser: Chrome, Edge, dan Safari versi terbaru, baik di laptop maupun HP. Tidak mendukung browser lama.
 6. Semua teks antarmuka dan materi berbahasa Indonesia. Kata kunci SQL tetap dalam bahasa Inggris.
@@ -207,5 +207,5 @@ Konvensi:
 
 1. **Framework:** saya memilih React karena paling banyak bahan belajarnya. Setuju, atau lebih suka yang lain (misalnya tanpa framework)?
 2. **Tema data contoh:** apakah toko online Indonesia sudah cocok? Alternatifnya sekolah/nilai siswa, perpustakaan, atau karyawan/kantor.
-3. **Hosting:** Netlify Drop (paling mudah, cukup seret folder) atau Cloudflare Pages? Keduanya butuh akun gratis, dan itu nanti Anda buat sendiri.
+3. ~~**Hosting**~~ Terjawab: GitHub Pages.
 4. **Nama aplikasi:** sementara saya pakai "Belajar SQL". Ada nama lain yang Anda mau?
