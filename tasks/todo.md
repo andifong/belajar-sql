@@ -1,0 +1,269 @@
+# Tugas: Belajar SQL Interaktif — V1
+
+Sumber: `SPEC.md`, `tasks/plan.md`
+
+Verifikasi standar untuk setiap tugas (selain yang disebut khusus): `npm test`, `npm run lint`, dan `npm run typecheck` lulus.
+
+---
+
+## Fase 1: Fondasi dan playground
+
+### T1: Kerangka proyek ✅ (selesai 2026-12-10)
+**Deskripsi:** Buat proyek Vite + React + TypeScript beserta Vitest, ESLint, dan Prettier. Halaman awal menampilkan judul "Belajar SQL" dan navigasi kosong (Dashboard, Materi, Playground) dengan routing hash.
+**Kriteria:**
+- [x] `npm run dev` membuka halaman berbahasa Indonesia, dan tiga menu navigasi berpindah halaman
+- [x] Skrip `test`, `test:watch`, `lint`, `typecheck`, `build`, dan `preview` tersedia dan berjalan
+- [x] Ada satu tes contoh yang lulus (5 tes: routing dan navigasi)
+**Verifikasi:** standar + `npm run build` sukses + halaman dicek di browser
+**Dependensi:** tidak ada
+**File:** `package.json`, `vite.config.ts`, `tsconfig.json`, `src/main.tsx`, `src/app/App.tsx`
+**Ukuran:** M
+
+### T2: Database contoh dan mesin SQL
+**Deskripsi:** Tulis `content/sample-db.sql` bertema toko online Indonesia: tabel `kategori`, `produk`, `pelanggan`, `pesanan`, dan `detail_pesanan`, dengan ±10–40 baris per tabel. Data sengaja diberi beberapa nilai NULL dan tanggal yang tersebar. Lalu buat `lib/db`, yang memuat sql.js, membuat database baru dari skrip, menjalankan query lalu mengembalikan `{kolom, baris}` atau error, dan menyediakan fungsi reset.
+**Kriteria:**
+- [ ] `createDb()` menghasilkan database dengan 5 tabel dan jumlah baris yang sesuai
+- [ ] `runQuery(db, sql)` mengembalikan kolom dan baris, atau objek error (tidak melempar exception)
+- [ ] Dua database yang dibuat saling terpisah (perubahan di satu tidak memengaruhi yang lain)
+**Verifikasi:** standar (tes berjalan di Node dengan sql.js)
+**Dependensi:** T1
+**File:** `src/content/sample-db.sql`, `src/lib/db/index.ts`, `tests/lib/db.test.ts`, `public/sql-wasm.wasm`
+**Ukuran:** M
+
+### T3: Playground
+**Deskripsi:** Halaman playground berisi editor CodeMirror 6 dengan highlight SQL, tombol Jalankan, pintasan Ctrl/Cmd+Enter, tabel hasil (jumlah baris dan penanda NULL), pesan error mentah, serta tombol Reset database.
+**Kriteria:**
+- [ ] `SELECT * FROM produk;` menampilkan tabel hasil
+- [ ] `DROP TABLE produk;` lalu Reset membuat tabel `produk` kembali ada
+- [ ] Query dengan error menampilkan pesan error tanpa membuat app crash
+**Verifikasi:** standar + `npm run build && npm run preview` lalu dicoba di browser (memastikan `.wasm` termuat setelah build)
+**Dependensi:** T2
+**File:** `src/features/playground/Playground.tsx`, `src/features/editor/SqlEditor.tsx`, `src/features/results/ResultTable.tsx`
+**Ukuran:** M
+
+### ✅ Checkpoint 1
+- [ ] Semua tes lulus dan build bersih
+- [ ] Playground berjalan di `dev` dan di `preview`
+- [ ] Ditinjau bersama pengguna
+
+---
+
+## Fase 2: Umpan balik query
+
+### T4: Penerjemah error
+**Deskripsi:** Fungsi murni `terjemahkanError(pesanSqlite)` yang mengembalikan judul, penjelasan, dan saran perbaikan dalam Bahasa Indonesia. Minimal mencakup 12 pola:
+- `no such table`
+- `no such column`
+- `syntax error near`
+- `incomplete input`
+- `ambiguous column name`
+- `misuse of aggregate`
+- `UNIQUE constraint failed`
+- `NOT NULL constraint failed`
+- `FOREIGN KEY constraint failed`
+- `CHECK constraint failed`
+- `table ... already exists`
+- jumlah kolom pada `INSERT` atau `UNION` tidak cocok
+
+Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playground dengan pesan asli yang bisa dilipat.
+**Kriteria:**
+- [ ] 12 pola diuji satu per satu, dan nama tabel/kolom dari pesan asli ikut muncul di terjemahan
+- [ ] Error yang tidak dikenal menghasilkan pesan umum plus pesan asli
+**Verifikasi:** standar + cek di playground
+**Dependensi:** T3
+**File:** `src/lib/errors/index.ts`, `tests/lib/errors.test.ts`, `src/features/results/ErrorView.tsx`
+**Ukuran:** S
+
+### T5: Autocomplete skema
+**Deskripsi:** Baca nama tabel dan kolom dari database (lewat `sqlite_master` dan `PRAGMA table_info`), lalu teruskan ke `@codemirror/lang-sql` sebagai skema autocomplete.
+**Kriteria:**
+- [ ] Mengetik `SELECT * FROM pe` menyarankan `pelanggan` dan `pesanan`
+- [ ] Mengetik `pelanggan.` menyarankan kolom-kolom tabel pelanggan
+**Verifikasi:** standar + cek manual di browser
+**Dependensi:** T3
+**File:** `src/lib/db/schema.ts`, `tests/lib/schema.test.ts`, `src/features/editor/SqlEditor.tsx`
+**Ukuran:** S
+
+---
+
+## Fase 3: Satu materi end-to-end
+
+### T6: Checker SELECT
+**Deskripsi:** Fungsi murni `cekHasil(hasilPengguna, hasilKunci, {cekUrutan})` yang mengembalikan `{benar, perbedaan}`. Jenis perbedaan: `jumlahKolom`, `barisKurang[]`, `barisLebih[]`, dan `urutanSalah`. Nama kolom diabaikan, dan angka dibandingkan dengan toleransi.
+**Kriteria:**
+- [ ] Hasil identik dengan urutan baris berbeda dianggap benar bila `cekUrutan: false`, dan salah bila `true`
+- [ ] Baris yang kurang dan yang berlebih dilaporkan dengan tepat, termasuk baris duplikat
+- [ ] Jumlah kolom yang berbeda dilaporkan, dan nilai `1.0` sama dengan `1`
+**Verifikasi:** standar
+**Dependensi:** T2
+**File:** `src/lib/checker/select.ts`, `tests/lib/checker-select.test.ts`
+**Ukuran:** S
+
+### T7: Checker DML dan CREATE TABLE
+**Deskripsi:** `cekPerubahan`: jalankan query pengguna dan query kunci, masing-masing di database bersih yang terpisah. Untuk INSERT/UPDATE/DELETE, bandingkan isi tabel target memakai checker SELECT. Untuk CREATE TABLE, bandingkan struktur (nama kolom, tipe, NOT NULL, PK, UNIQUE, default) dan beri tahu bagian mana yang berbeda.
+**Kriteria:**
+- [ ] UPDATE yang lupa `WHERE` terdeteksi salah, dengan perbedaan baris ditampilkan
+- [ ] CREATE TABLE yang tidak punya constraint NOT NULL dilaporkan sebagai perbedaan
+- [ ] Query pengguna yang error dikembalikan sebagai error, bukan sebagai "salah"
+**Verifikasi:** standar
+**Dependensi:** T6
+**File:** `src/lib/checker/mutation.ts`, `src/lib/checker/schema-diff.ts`, `tests/lib/checker-mutation.test.ts`
+**Ukuran:** M
+
+### T8: Model konten dan materi "SELECT"
+**Deskripsi:** Tipe `Lesson` dan `Latihan` (lihat contoh di SPEC.md, ditambah field `jenis: 'select' | 'ubah' | 'buat'` dan `tabelTarget`), registri materi, dan materi pertama "SELECT" yang lengkap. Tes validasi konten berjalan untuk semua materi di registri.
+**Kriteria:**
+- [ ] Tes validasi memastikan setiap materi punya apa itu, kapan dipakai, contoh, jebakan, tips, 3–5 latihan, dan 2 petunjuk per latihan
+- [ ] Tes validasi menjalankan setiap `contoh` dan `kunci` tanpa error, dan `id` tidak ada yang ganda
+- [ ] Materi "SELECT" lulus validasi
+**Verifikasi:** standar
+**Dependensi:** T2, T7
+**File:** `src/content/types.ts`, `src/content/index.ts`, `src/content/lessons/select.ts`, `tests/content.test.ts`
+**Ukuran:** M
+
+### T9: Halaman materi dan latihan
+**Deskripsi:** Halaman `#/materi/:id` berisi bagian Apa itu, Kapan dipakai, contoh yang bisa dijalankan, Jebakan, dan Tips. Di bawahnya ada daftar latihan dengan editor masing-masing, tombol Jalankan dan Cek jawaban, serta tampilan perbedaan yang mudah dibaca. Ada juga tombol materi sebelumnya/berikutnya.
+**Kriteria:**
+- [ ] Jawaban benar memunculkan tanda ✅, dan latihan berikutnya disorot
+- [ ] Jawaban salah menampilkan perbedaan, misalnya "Kurang 2 baris" beserta barisnya, atau "Kolom: 3, seharusnya 2"
+- [ ] Query yang error menampilkan error terjemahan dari T4
+**Verifikasi:** standar + tes komponen alur benar/salah + cek manual di browser
+**Dependensi:** T4, T8
+**File:** `src/features/lessons/LessonPage.tsx`, `src/features/lessons/Exercise.tsx`, `src/features/results/DiffView.tsx`, `tests/features/exercise.test.tsx`
+**Ukuran:** M
+
+### T10: Petunjuk bertahap
+**Deskripsi:** Tombol yang terbuka berurutan: Petunjuk 1 → Petunjuk 2 → Lihat jawaban (dengan konfirmasi kecil). Tombol "Salin ke editor" untuk jawaban. Soal yang diselesaikan setelah melihat jawaban ditandai "dibantu".
+**Kriteria:**
+- [ ] Petunjuk 2 baru bisa dibuka setelah petunjuk 1, dan jawaban baru setelah petunjuk 2
+- [ ] Status "dibantu" muncul bila soal dijawab benar setelah melihat jawaban
+**Verifikasi:** standar + tes komponen
+**Dependensi:** T9
+**File:** `src/features/lessons/Hints.tsx`, `src/features/lessons/Exercise.tsx`, `tests/features/hints.test.tsx`
+**Ukuran:** S
+
+### ✅ Checkpoint 2
+- [ ] Materi "SELECT" bisa dikerjakan dari awal sampai semua latihan benar
+- [ ] Ditinjau bersama pengguna (apakah gaya penjelasan dan umpan baliknya sudah pas?)
+
+---
+
+## Fase 4: Progres
+
+### T11: Penyimpanan progres
+**Deskripsi:** `lib/progress` menyimpan data mentah ke `localStorage['belajar-sql:v1']`: materi yang dibuka, soal yang benar, petunjuk yang dibuka per soal, materi terakhir, dan apakah playground pernah dipakai. Ada fungsi turunan `statusMateri()`, `persen()`, dan `materiLanjutan()`. Bila storage tidak tersedia, data disimpan di memori dan ditampilkan peringatan. Sediakan juga fungsi hapus progres.
+**Kriteria:**
+- [ ] Status Belum mulai, Sedang dikerjakan, dan Selesai dihitung dengan benar dari data mentah
+- [ ] Data rusak atau versi asing tidak membuat app crash (kembali ke progres kosong)
+- [ ] Progres tetap ada setelah refresh (cek manual)
+**Verifikasi:** standar
+**Dependensi:** T10
+**File:** `src/lib/progress/store.ts`, `src/lib/progress/derive.ts`, `tests/lib/progress.test.ts`, `src/features/lessons/Exercise.tsx`
+**Ukuran:** M
+
+### T12: Dashboard
+**Deskripsi:** Halaman utama berisi:
+- % total dan % per level (bilah progres)
+- "X dari 21 materi selesai" (dihitung dari jumlah materi yang ada di registri)
+- daftar materi per level dengan nomor urutan yang disarankan dan ikon status
+- tombol "Lanjutkan belajar"
+- tombol Hapus progres (dengan konfirmasi)
+**Kriteria:**
+- [ ] Angka dan status cocok dengan progres yang disimpan (tes komponen dengan data palsu)
+- [ ] "Lanjutkan belajar" membuka materi terakhir yang sedang dikerjakan, atau materi pertama yang belum selesai
+**Verifikasi:** standar + cek manual
+**Dependensi:** T11
+**File:** `src/features/dashboard/Dashboard.tsx`, `src/features/dashboard/LessonList.tsx`, `tests/features/dashboard.test.tsx`
+**Ukuran:** M
+
+### T13: Lencana
+**Deskripsi:** Aturan lencana sebagai data:
+- satu lencana per level selesai
+- JOIN Pertama
+- Tanpa Petunjuk (5 soal benar tanpa membuka petunjuk)
+- Penjelajah (pernah memakai playground)
+
+Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul notifikasi kecil saat lencana baru didapat.
+**Kriteria:**
+- [ ] Setiap aturan diuji dengan data progres palsu
+- [ ] Notifikasi muncul satu kali per lencana
+**Verifikasi:** standar
+**Dependensi:** T12
+**File:** `src/lib/progress/badges.ts`, `tests/lib/badges.test.ts`, `src/features/dashboard/Badges.tsx`
+**Ukuran:** S
+
+### ✅ Checkpoint 3
+- [ ] Mengerjakan materi "SELECT" memperbarui dashboard, dan tetap tersimpan setelah refresh
+- [ ] Ditinjau bersama pengguna
+
+---
+
+## Fase 5: Alat bantu dan tampilan
+
+### T14: Cheatsheet
+**Deskripsi:** Konten cheatsheet per topik (sintaks dan contoh singkat untuk semua topik di spek), panel samping di laptop dan laci bawah di HP, kotak pencarian (tidak peka huruf besar/kecil, mencari di judul dan isi), serta tombol salin ke editor yang sedang aktif.
+**Kriteria:**
+- [ ] Mencari "group" menampilkan GROUP BY dan HAVING
+- [ ] Panel bisa dibuka dari halaman materi dan playground
+**Verifikasi:** standar + tes pencarian
+**Dependensi:** T9
+**File:** `src/content/cheatsheet.ts`, `src/features/cheatsheet/CheatsheetPanel.tsx`, `src/lib/search.ts`, `tests/lib/search.test.ts`
+**Ukuran:** M
+
+### T15: Penjelajah tabel
+**Deskripsi:** Daftar tabel data contoh. Setiap tabel bisa dibuka untuk melihat struktur (kolom, tipe, PK/FK) dan isinya dengan paginasi 20 baris. Bisa diakses dari materi dan playground.
+**Kriteria:**
+- [ ] Semua 5 tabel tampil dengan struktur yang benar
+- [ ] Tabel dengan lebih dari 20 baris punya paginasi yang berfungsi
+**Verifikasi:** standar + cek manual
+**Dependensi:** T5
+**File:** `src/features/explorer/TableExplorer.tsx`, `src/lib/db/schema.ts`
+**Ukuran:** S
+
+### T16: Layout responsif dan mode gelap
+**Deskripsi:** Navigasi bawah di HP dan sidebar di laptop. Tabel hasil bisa digulir di dalam kotaknya sendiri. Toolbar cepat di atas editor (Jalankan, `SELECT`, `FROM`, `WHERE`, `*`, `;`) khusus di HP. Variabel warna untuk mode terang dan gelap mengikuti pengaturan sistem.
+**Kriteria:**
+- [ ] Di lebar 360px tidak ada scroll horizontal pada halaman, di semua halaman
+- [ ] Teks dan kontras tetap terbaca di kedua mode
+**Verifikasi:** standar + cek di browser pada 360px dan 1280px, terang dan gelap
+**Dependensi:** T12, T14, T15
+**File:** `src/app/Layout.tsx`, `src/app/theme.css`, `src/features/editor/MobileToolbar.tsx`
+**Ukuran:** M
+
+### ✅ Checkpoint 4
+- [ ] Semua fitur bisa dipakai di HP dan laptop
+- [ ] Ditinjau bersama pengguna
+
+---
+
+## Fase 6: Konten lengkap
+
+Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan dipakai, contoh, jebakan, tips, 3–5 latihan dengan 2 petunjuk), daftarkan di `src/content/index.ts`, lalu pastikan tes validasi konten lulus dan setiap soal dicoba sekali di browser. Tugas-tugas ini bisa dikerjakan paralel.
+
+- [ ] **T17: Dasar bagian 1:** WHERE, Operator, ORDER BY (ukuran M; dependensi T8)
+- [ ] **T18: Dasar bagian 2:** LIMIT/OFFSET, DISTINCT, NULL (ukuran M; dependensi T8)
+- [ ] **T19: Menengah bagian 1:** Agregat, GROUP BY, HAVING, INNER JOIN (ukuran M; dependensi T8)
+- [ ] **T20: Menengah bagian 2:** LEFT JOIN, CASE, Fungsi teks, Fungsi tanggal (dengan catatan beda dialek) (ukuran M; dependensi T8)
+- [ ] **T21: Lanjutan bagian 1:** Subquery, CTE, UNION/UNION ALL (ukuran M; dependensi T8)
+- [ ] **T22: Lanjutan bagian 2:** INSERT, UPDATE & DELETE, CREATE TABLE & constraint (jenis `ubah`/`buat`) (ukuran M; dependensi T7, T8)
+
+### ✅ Checkpoint 5
+- [ ] 21 materi terdaftar, dan tes validasi konten lulus
+- [ ] Dashboard menampilkan "0 dari 21 materi selesai" untuk progres kosong
+
+---
+
+## Fase 7: Rilis
+
+### T23: Uji akhir dan deploy
+**Deskripsi:** Periksa semua Success Criteria di SPEC.md satu per satu, jalankan `npm run build && npm run preview` lalu uji di 360px dan 1280px. Tulis README berisi cara menjalankan dan langkah deploy. Setelah pengguna memilih hosting, bantu pengguna mengunggah `dist/`. Akun hosting dibuat sendiri oleh pengguna.
+**Kriteria:**
+- [ ] Sembilan Success Criteria di SPEC.md tercentang, masing-masing dengan bukti (hasil tes atau pengecekan manual)
+- [ ] App berjalan dari URL hosting di laptop dan HP
+**Verifikasi:** standar + uji di URL hosting
+**Dependensi:** semua tugas
+**File:** `README.md`
+**Ukuran:** S
+
+### ✅ Checkpoint akhir
+- [ ] Semua Success Criteria terpenuhi, dan ditinjau bersama pengguna
