@@ -27,19 +27,24 @@ Buka http://localhost:5173/#/playground (atau alamat Network-nya di HP). Salin s
 
 ## C. Error dan perubahan data
 
-Pesan error masih dalam bahasa Inggris asli SQLite. Terjemahannya dikerjakan di T4.
+Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa dibuka lewat "Pesan asli SQLite".
 
 | # | Query / langkah | Hasil yang diharapkan |
 |---|---|---|
-| C1 | `SELECT * FROM produkk;` | Kotak merah "Query gagal dijalankan", isinya `no such table: produkk` |
-| C2 | `SELECT nama FROM produk WHERE;` | Kotak merah, isinya `near ";": syntax error` |
-| C3 | *(editor dikosongkan)*, lalu Jalankan | Kotak merah, isinya `Query masih kosong.` |
-| C4 | `DROP TABLE produk;` | Kotak merah, isinya `FOREIGN KEY constraint failed` (produk masih dirujuk oleh detail_pesanan) |
-| C5 | `INSERT INTO pelanggan (nama, email, kota, tanggal_daftar) VALUES ('Tes', 'budi@contoh.test', 'Bogor', '2024-09-01');` | Kotak merah, isinya `UNIQUE constraint failed: pelanggan.email` (email sudah dipakai Budi) |
+| C1 | `SELECT * FROM produkk;` | ❌ **Tabel tidak ditemukan: produkk** · 💡 Mungkin maksud Anda `produk`? |
+| C2 | `SELECT nama FROM produk WHERE;` | ❌ **Penulisan SQL salah** (di dekat `;`) |
+| C3 | *(editor dikosongkan)*, lalu Jalankan | ❌ **Query masih kosong** |
+| C4 | `DROP TABLE produk;` | ❌ **Data rujukan tidak cocok** (produk masih dirujuk oleh detail_pesanan) |
+| C5 | `INSERT INTO pelanggan (nama, email, kota, tanggal_daftar) VALUES ('Tes', 'budi@contoh.test', 'Bogor', '2024-09-01');` | ❌ **Nilai sudah ada: pelanggan.email** (email sudah dipakai Budi) |
+| C5b | `SELECT namaa FORM produk;` | ❌ **Penulisan SQL salah** · 💡 Ada `FORM` di query. Mungkin maksud Anda `FROM`? |
+| C5c | `SELECT hargaa FROM produk;` | ❌ **Kolom tidak ditemukan: hargaa** · 💡 Mungkin maksud Anda `harga`? |
+| C5d | `SELECT id FROM produk JOIN kategori ON produk.kategori_id = kategori.id;` | ❌ **Nama kolom ambigu: id** · 💡 tulis `produk.id` atau `p.id` |
+| C5e | `SELECT nama FROM produk WHERE harga > AVG(harga);` | ❌ **Fungsi agregat di tempat yang salah: AVG()** · 💡 pakai HAVING atau subquery |
+| C5f | `SELECT nama FROM produk WHERE nama = 'abc;` | ❌ **Tanda kutip belum ditutup** |
 | C6 | `UPDATE produk SET stok = stok + 10 WHERE kategori_id = 4;` | "✓ Perintah berhasil dijalankan. **4 baris berubah.**" |
 | C7 | `INSERT INTO pelanggan (nama, kota, tanggal_daftar) VALUES ('Tes', 'Bogor', '2024-09-01'); SELECT COUNT(*) FROM pelanggan;` | Dua perintah sekaligus, dan yang tampil hasil SELECT terakhir: **21** |
 | C8 | `DROP TABLE detail_pesanan;` | "✓ Perintah berhasil dijalankan. 0 baris berubah." |
-| C9 | `SELECT COUNT(*) FROM detail_pesanan;` | Kotak merah, isinya `no such table: detail_pesanan` |
+| C9 | `SELECT COUNT(*) FROM detail_pesanan;` | ❌ **Tabel tidak ditemukan: detail_pesanan** |
 | C10 | Klik **Reset database**, lalu jalankan ulang C9 | Muncul "✓ Database dikembalikan ke kondisi awal.", lalu hasil C9 menjadi **50** |
 | C11 | Setelah Reset, jalankan `SELECT COUNT(*) FROM pelanggan;` | **20** (baris 'Tes' dari C7 sudah hilang) |
 
@@ -53,4 +58,4 @@ Pesan error masih dalam bahasa Inggris asli SQLite. Terjemahannya dikerjakan di 
 | D4 | Jalankan A1, lalu gulir tabel ke bawah | Baris judul kolom tetap terlihat di atas (sticky) |
 | D5 | Ketik `(`, lalu `'` | Tanda tutup `)` dan `'` muncul otomatis |
 
-Belum termasuk di sini: autocomplete nama tabel/kolom (T5) dan terjemahan error (T4).
+Belum termasuk di sini: autocomplete nama tabel/kolom (T5).

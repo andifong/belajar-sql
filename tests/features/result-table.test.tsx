@@ -37,8 +37,23 @@ describe('ResultTable', () => {
     expect(screen.getByText(/berhasil dijalankan.*3 baris berubah/i)).toBeInTheDocument();
   });
 
-  it('menampilkan pesan error', () => {
-    render(<ResultTable result={{ ok: false, error: 'no such table: produkk' }} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('no such table: produkk');
+  it('menampilkan error dalam Bahasa Indonesia, saran, dan pesan asli', () => {
+    render(
+      <ResultTable
+        result={{ ok: false, error: 'no such table: produkk' }}
+        konteks={{ tabel: ['kategori', 'produk'] }}
+      />,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Tabel tidak ditemukan: produkk');
+    expect(alert).toHaveTextContent('Mungkin maksud Anda produk?');
+    expect(within(alert).getByText('produk', { selector: 'code' })).toBeInTheDocument();
+    expect(within(alert).getByText('Pesan asli SQLite')).toBeInTheDocument();
+    expect(alert).toHaveTextContent('no such table: produkk');
+  });
+
+  it('pesan asli langsung terbuka bila error belum punya terjemahan', () => {
+    render(<ResultTable result={{ ok: false, error: 'sesuatu yang aneh' }} />);
+    expect(screen.getByRole('alert').querySelector('details')).toHaveAttribute('open');
   });
 });

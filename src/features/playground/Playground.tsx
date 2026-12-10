@@ -2,11 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { SqlJsStatic } from 'sql.js';
 import { createDb, runQuery, type Database, type QueryResult } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
+import { bacaSkema, type Skema } from '../../lib/db/schema';
+import type { KonteksError } from '../../lib/errors';
 import { SqlEditor } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
 import './playground.css';
 
 const QUERY_AWAL = 'SELECT * FROM produk;';
+
+function konteksDariSkema(skema: Skema): KonteksError {
+  return { tabel: Object.keys(skema), kolom: [...new Set(Object.values(skema).flat())] };
+}
 
 type Props = {
   /** Bisa diganti di tes supaya sql.js dimuat dengan cara Node. */
@@ -18,6 +24,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [konteks, setKonteks] = useState<KonteksError | undefined>();
   const sqlRef = useRef(QUERY_AWAL);
   const dbRef = useRef<Database | null>(null);
 
@@ -40,9 +47,13 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   }, [loadEngine]);
 
   function jalankan() {
-    if (!dbRef.current) return;
+    const db = dbRef.current;
+    if (!db) return;
     setInfo(null);
-    setResult(runQuery(dbRef.current, sqlRef.current));
+    const hasil = runQuery(db, sqlRef.current);
+    setResult(hasil);
+    // Saat error, kumpulkan nama tabel/kolom yang ada supaya bisa menyarankan perbaikan salah ketik.
+    setKonteks(hasil.ok ? undefined : { sql: sqlRef.current, ...konteksDariSkema(bacaSkema(db)) });
   }
 
   function reset() {
@@ -86,7 +97,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
         </div>
       )}
       {info && <p className="hasil-info">✓ {info}</p>}
-      {result && <ResultTable result={result} />}
+      {result && <ResultTable result={result} konteks={konteks} />}
     </section>
   );
 }

@@ -48,8 +48,34 @@
   background: var(--danger-bg);
 }
 
-.hasil-error pre {
+.hasil-error p {
   margin: 8px 0 0;
+}
+
+.hasil-error-saran {
+  color: var(--text);
+}
+
+.hasil-error code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.hasil-error details {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hasil-error summary {
+  cursor: pointer;
+}
+
+.hasil-error pre {
+  margin: 6px 0 0;
   white-space: pre-wrap;
   font-size: 13px;
 }

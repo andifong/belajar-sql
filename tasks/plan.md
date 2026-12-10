@@ -38,7 +38,7 @@ Daftar tugas rinci ada di `tasks/todo.md`.
 - [ ] Tes lulus, build bersih, dan playground bisa menjalankan query di browser
 
 ### Fase 2: Umpan balik query
-- [ ] T4: Penerjemah error ke Bahasa Indonesia
+- [x] T4: Penerjemah error ke Bahasa Indonesia
 - [ ] T5: Autocomplete nama tabel/kolom
 
 ### Fase 3: Satu materi end-to-end

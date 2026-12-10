@@ -1,14 +1,17 @@
 import type { QueryResult, SqlValue } from '../../lib/db';
+import type { KonteksError } from '../../lib/errors';
+import { ErrorView } from './ErrorView';
 import './results.css';
 
-export function ResultTable({ result }: { result: QueryResult }) {
+type Props = {
+  result: QueryResult;
+  /** Nama tabel/kolom yang ada, untuk saran perbaikan saat error. */
+  konteks?: KonteksError;
+};
+
+export function ResultTable({ result, konteks }: Props) {
   if (!result.ok) {
-    return (
-      <div role="alert" className="hasil-error">
-        <strong>Query gagal dijalankan.</strong>
-        <pre>{result.error}</pre>
-      </div>
-    );
+    return <ErrorView pesan={result.error} konteks={konteks} />;
   }
 
   if (result.kolom.length === 0) {

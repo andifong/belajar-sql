@@ -56,7 +56,7 @@ Verifikasi standar untuk setiap tugas (selain yang disebut khusus): `npm test`, 
 
 ## Fase 2: Umpan balik query
 
-### T4: Penerjemah error
+### T4: Penerjemah error ✅ (selesai 2026-12-10)
 **Deskripsi:** Fungsi murni `terjemahkanError(pesanSqlite)` yang mengembalikan judul, penjelasan, dan saran perbaikan dalam Bahasa Indonesia. Minimal mencakup 12 pola:
 - `no such table`
 - `no such column`
@@ -73,11 +73,12 @@ Verifikasi standar untuk setiap tugas (selain yang disebut khusus): `npm test`, 
 
 Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playground dengan pesan asli yang bisa dilipat.
 **Kriteria:**
-- [ ] 12 pola diuji satu per satu, dan nama tabel/kolom dari pesan asli ikut muncul di terjemahan
-- [ ] Error yang tidak dikenal menghasilkan pesan umum plus pesan asli
+- [x] 12 pola diuji satu per satu, dan nama tabel/kolom dari pesan asli ikut muncul di terjemahan (terpasang 21 pola, semuanya diuji dengan pesan asli sql.js)
+- [x] Error yang tidak dikenal menghasilkan pesan umum plus pesan asli (bagian pesan asli langsung terbuka)
 **Verifikasi:** standar + cek di playground
 **Dependensi:** T3
-**File:** `src/lib/errors/index.ts`, `tests/lib/errors.test.ts`, `src/features/results/ErrorView.tsx`
+**File:** `src/lib/errors/index.ts`, `tests/lib/errors.test.ts`, `src/features/results/ErrorView.tsx`, `src/lib/db/schema.ts`
+**Catatan:** tambahan "Mungkin maksud Anda …?" untuk tabel, kolom, dan kata kunci yang salah ketik, termasuk salah ketik yang tidak ditunjuk langsung oleh SQLite (`SELECT x FORM y`). `lib/db/schema.ts` (`bacaSkema`) sudah dibuat di sini dan akan dipakai ulang di T5.
 **Ukuran:** S
 
 ### T5: Autocomplete skema
