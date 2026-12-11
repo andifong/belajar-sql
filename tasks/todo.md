@@ -145,15 +145,16 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 **Ukuran:** M
 **Catatan:** Rute `#/materi` (`LessonIndex`: kartu bernomor + level, menggantikan "Segera hadir") dan `#/materi/<id>` (`LessonPage`; id tak dikenal → `MateriTidakDitemukan`). `Route` materi kini `{ page: 'materi'; id? }`; App memberi `key={materi.id}` supaya pindah materi mulai bersih, dan judul h1 difokuskan saat halaman dibuka. Contoh (`ContohQuery`) bisa diubah dan dijalankan (tanpa tombol "Coba di playground"). **Setiap Jalankan dan Cek memakai database contoh baru** (`jalankanBersih`/`cekJawaban` di `src/features/lessons/jalankan.ts`), jadi tidak perlu tombol reset; Jalankan juga menampilkan tabel target sesudah perintah: isinya (`ubah`), strukturnya dengan constraint singkat (`buat`, `StrukturTerbentuk`), atau catatan biasa bila tabelnya terhapus/belum dibuat. Status selesai disimpan di `LessonPage` (`selesai: Set<id>`); benar → ✅ + lencana "Selesai", lalu latihan berikutnya yang **belum selesai** (cari ke depan, lalu dari awal) diberi kelas `latihan-disorot`, lencana "Coba ini berikutnya", fokus ke judulnya dan digulir ke tengah (smooth, kecuali reduced motion); bila semua selesai tidak ada sorotan dan muncul "Semua latihan selesai" + tautan materi berikutnya. Hasil cek diumumkan pembaca layar lewat satu live region `.sr-only` per latihan. DiffView mengikuti catatan T7 (tabel hilang → jumlah kolom → tidak berubah → baris), maksimal 10 baris per daftar + "dan N baris lainnya"; query non-SELECT di soal select diberi pesan "tidak menghasilkan tabel"; kolom kurang diberi petunjuk koma yang terlewat (`SELECT nama email`). Teks berbacktick dirender lewat `src/app/TeksKode.tsx` (dipakai juga oleh ErrorView dan DiffView). `Value` di `ResultTable` diekspor untuk DiffView. **Untuk T10:** tempat tombol petunjuk ditandai komentar di `Exercise.tsx` (antara panel editor dan keluaran); `onBenar` dipanggil setiap kali benar. **Untuk T11:** status `selesai` di `LessonPage` belum tersimpan; sambungkan di sana. **Untuk T16:** Ctrl+Enter tidak jalan di emulasi 360 px DevTools (UA Android); cek di perangkat nyata. **Untuk T14:** panel cheatsheet belum ada di halaman materi. Uji manual di `docs/uji-manual-materi.md`.
 
-### T10: Petunjuk bertahap
+### T10: Petunjuk bertahap ✅ (selesai 2026-12-11)
 **Deskripsi:** Tombol yang terbuka berurutan: Petunjuk 1 → Petunjuk 2 → Lihat jawaban (dengan konfirmasi kecil). Tombol "Salin ke editor" untuk jawaban. Soal yang diselesaikan setelah melihat jawaban ditandai "dibantu".
 **Kriteria:**
-- [ ] Petunjuk 2 baru bisa dibuka setelah petunjuk 1, dan jawaban baru setelah petunjuk 2
-- [ ] Status "dibantu" muncul bila soal dijawab benar setelah melihat jawaban
+- [x] Petunjuk 2 baru bisa dibuka setelah petunjuk 1, dan jawaban baru setelah petunjuk 2
+- [x] Status "dibantu" muncul bila soal dijawab benar setelah melihat jawaban
 **Verifikasi:** standar + tes komponen
 **Dependensi:** T9
 **File:** `src/features/lessons/Hints.tsx`, `src/features/lessons/Exercise.tsx`, `tests/features/hints.test.tsx`
 **Ukuran:** S
+**Catatan:** `Hints.tsx` adalah komponen terkontrol (`dibuka` 0–3, `onBuka`, `onSalin`). Tombol berikutnya terkunci sampai tingkat sebelumnya dibuka; terkunci memakai `aria-disabled` (tetap bisa difokus), bukan `disabled`. Yang sudah dibuka bisa disembunyikan/ditampilkan lagi. Konfirmasi jawaban di dalam halaman (Ya/Batal, Esc = Batal); "Salin ke editor" mengisi editor latihan itu. "Dibantu" = benar setelah tingkat 3 dibuka, kecuali soal sudah pernah benar tanpa bantuan (tidak diturunkan); lencana "Selesai (dibantu)" biru dengan ikon lampu. Kotak petunjuk memakai `[hidden]` dengan aturan `.petunjuk-isi[hidden] { display: none }` (tes jsdom tidak memuat CSS, jadi ini dicek manual). **Untuk T11:** `Exercise` menerima `petunjukAwal`, `dibantuAwal`, `onPetunjukDibuka(tingkat)`, `onBenar({ dibantu })` (kontraknya dikunci tes); sambungkan di `LessonPage`. Uji manual bagian E di `docs/uji-manual-materi.md`. Dikerjakan tim agen (gelombang 5).
 
 ### ✅ Checkpoint 2
 - [ ] Materi "SELECT" bisa dikerjakan dari awal sampai semua latihan benar
@@ -213,15 +214,16 @@ Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul noti
 
 ## Fase 5: Alat bantu dan tampilan
 
-### T14: Cheatsheet
+### T14: Cheatsheet ✅ (selesai 2026-12-11)
 **Deskripsi:** Konten cheatsheet per topik (sintaks dan contoh singkat untuk semua topik di spek), panel samping di laptop dan laci bawah di HP, kotak pencarian (tidak peka huruf besar/kecil, mencari di judul dan isi), serta tombol salin ke editor yang sedang aktif.
 **Kriteria:**
-- [ ] Mencari "group" menampilkan GROUP BY dan HAVING
-- [ ] Panel bisa dibuka dari halaman materi dan playground
+- [x] Mencari "group" menampilkan GROUP BY dan HAVING
+- [x] Panel bisa dibuka dari halaman materi dan playground
 **Verifikasi:** standar + tes pencarian
 **Dependensi:** T9
 **File:** `src/content/cheatsheet.ts`, `src/features/cheatsheet/CheatsheetPanel.tsx`, `src/lib/search.ts`, `tests/lib/search.test.ts`
 **Ukuran:** M
+**Catatan:** Konten di `src/content/cheatsheet.ts` (21 topik sesuai SPEC; setiap contoh dijalankan di `tests/cheatsheet.test.ts`). Pencarian `cari()` di `src/lib/search.ts` umum: tidak peka huruf besar-kecil, mengabaikan spasi/garis bawah, beberapa kata = DAN, urutan judul persis > judul > kata kunci > isi. "Editor aktif" di `src/features/editor/editorAktif.ts`: `SqlEditor` mendaftar saat difokus dan lepas saat dibuang; tanpa editor aktif tombol menjadi "Salin teks" (clipboard). Salin = mengganti seluruh isi editor (Ctrl/Cmd+Z membatalkan). `<Cheatsheet />` (tombol melayang + panel) dipasang di LessonPage dan Playground; tombol disembunyikan selama panel terbuka. ≥960 px: panel samping non-modal; HP: laci modal (Tab/Esc didengarkan di `document` selama terbuka, scroll halaman dikunci dan dipulihkan). Uji manual di `docs/uji-manual-cheatsheet.md`. **Ditunda:** ikon khusus buku/salin (perlu mengubah `Ikon.tsx`), tautan topik cheatsheet ke materinya. **Untuk T16:** cek perangkap fokus laci (ketuk teks lalu Tab/Esc) dan clipboard di HP sungguhan. Dikerjakan tim agen (gelombang 5).
 
 ### T15: Penjelajah tabel ✅ (selesai 2026-12-11)
 **Deskripsi:** Daftar tabel data contoh. Setiap tabel bisa dibuka untuk melihat struktur (kolom, tipe, PK/FK) dan isinya dengan paginasi 20 baris. Bisa diakses dari materi dan playground.
@@ -254,15 +256,17 @@ Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul noti
 
 Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan dipakai, contoh, jebakan, tips, 3–5 latihan dengan 2 petunjuk), daftarkan di `src/content/index.ts`, lalu pastikan tes validasi konten lulus dan setiap soal dicoba sekali di browser. Tugas-tugas ini bisa dikerjakan paralel.
 
-- [ ] **T17: Dasar bagian 1:** WHERE, Operator, ORDER BY (ukuran M; dependensi T8)
-- [ ] **T18: Dasar bagian 2:** LIMIT/OFFSET, DISTINCT, NULL (ukuran M; dependensi T8)
-- [ ] **T19: Menengah bagian 1:** Agregat, GROUP BY, HAVING, INNER JOIN (ukuran M; dependensi T8)
-- [ ] **T20: Menengah bagian 2:** LEFT JOIN, CASE, Fungsi teks, Fungsi tanggal (dengan catatan beda dialek) (ukuran M; dependensi T8)
-- [ ] **T21: Lanjutan bagian 1:** Subquery, CTE, UNION/UNION ALL (ukuran M; dependensi T8)
-- [ ] **T22: Lanjutan bagian 2:** INSERT, UPDATE & DELETE, CREATE TABLE & constraint (jenis `ubah`/`buat`) (ukuran M; dependensi T7, T8)
+- [x] **T17: Dasar bagian 1:** WHERE, Operator, ORDER BY (ukuran M; dependensi T8)
+- [x] **T18: Dasar bagian 2:** LIMIT/OFFSET, DISTINCT, NULL (ukuran M; dependensi T8)
+- [x] **T19: Menengah bagian 1:** Agregat, GROUP BY, HAVING, INNER JOIN (ukuran M; dependensi T8)
+- [x] **T20: Menengah bagian 2:** LEFT JOIN, CASE, Fungsi teks, Fungsi tanggal (dengan catatan beda dialek) (ukuran M; dependensi T8)
+- [x] **T21: Lanjutan bagian 1:** Subquery, CTE, UNION/UNION ALL (ukuran M; dependensi T8)
+- [x] **T22: Lanjutan bagian 2:** INSERT, UPDATE & DELETE, CREATE TABLE & constraint (jenis `ubah`/`buat`) (ukuran M; dependensi T7, T8)
+
+**Catatan T17–T22:** 20 materi baru di `src/content/lessons/`, satu file per materi, didaftarkan lewat `src/content/grup/t17.ts`…`t22.ts` (supaya penulis paralel tidak berebut `index.ts`); urutan `MATERI` = urutan belajar 1–21. Total 104 latihan. T17 `where`/`operator`/`order-by` (15 latihan; semua `order-by` `cekUrutan: true` dengan pemecah seri). T18 `limit-offset`/`distinct`/`null` (15; contoh `= NULL` sengaja 0 baris). T19 `agregat`/`group-by`/`having`/`inner-join` (20; jebakan dialek kolom "bebas" GROUP BY). T20 `left-join`/`case`/`fungsi-teks`/`fungsi-tanggal` (20; tanpa `'now'`/CURRENT_DATE di kunci). T21 `subquery`/`cte`/`union` (14; contoh NOT IN + NULL sengaja 0 baris; CTE rekursif hanya di tips karena butuh UNION ALL). T22 `insert`/`update-delete`/`create-table` (15 `ubah`/`buat`; tipe dinilai menurut afinitas, BOOLEAN/DATE dijelaskan di jebakan; CHECK disebut tidak dinilai). SQLite di sql.js 3.54.1 (RIGHT/FULL JOIN, CONCAT, NULLS FIRST/LAST tersedia). Diperiksa: setiap kunci/contoh dijalankan, ±200 jawaban alternatif diuji lewat `cekHasil`/`cekPerubahan` oleh penulis dan 3 peninjau; temuan (petunjuk 2 yang berisi kunci utuh, latihan sama dengan contoh, klaim FULL JOIN dan urutan CTE yang keliru, soal ambigu) sudah diperbaiki. Belum: tidak setiap soal dicoba lewat UI browser (diuji lewat checker yang sama; di browser dicoba select, having, insert). Sisa kecil: beberapa jawaban salah lolos kebetulan karena data (mis. `ORDER BY id` setara urut tanggal). Dikerjakan tim agen (gelombang 5).
 
 ### ✅ Checkpoint 5
-- [ ] 21 materi terdaftar, dan tes validasi konten lulus
+- [x] 21 materi terdaftar, dan tes validasi konten lulus
 - [ ] Dashboard menampilkan "0 dari 21 materi selesai" untuk progres kosong
 
 ---

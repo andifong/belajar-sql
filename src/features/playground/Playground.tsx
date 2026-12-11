@@ -8,6 +8,7 @@ import { SqlEditor, type SqlEditorHandle } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
 import { TableHints } from './TableHints';
 import { Ajakan, Ikon } from '../../app/Ikon';
+import { Cheatsheet } from '../cheatsheet/CheatsheetPanel';
 import './playground.css';
 
 const QUERY_AWAL = 'SELECT * FROM produk;';
@@ -214,6 +215,8 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
           )}
         </div>
       </div>
+
+      <Cheatsheet />
     </section>
   );
 }

@@ -1,10 +1,27 @@
+import { materiT17 } from './grup/t17';
+import { materiT18 } from './grup/t18';
+import { materiT19 } from './grup/t19';
+import { materiT20 } from './grup/t20';
+import { materiT21 } from './grup/t21';
+import { materiT22 } from './grup/t22';
 import { select } from './lessons/select';
 import type { Lesson } from './types';
 
 export type { Contoh, Latihan, LatihanPerubahan, LatihanSelect, Lesson, Level } from './types';
 
-/** Semua materi, dalam urutan belajar yang disarankan. Materi baru: tambahkan di posisinya. */
-export const MATERI: readonly Lesson[] = [select];
+/**
+ * Semua materi, dalam urutan belajar yang disarankan (SPEC.md, bagian Materi).
+ * Materi baru didaftarkan di file grupnya (`./grup/t17.ts` … `./grup/t22.ts`), bukan di sini.
+ */
+export const MATERI: readonly Lesson[] = [
+  select,
+  ...materiT17,
+  ...materiT18,
+  ...materiT19,
+  ...materiT20,
+  ...materiT21,
+  ...materiT22,
+];
 
 export function cariMateri(id: string): Lesson | undefined {
   return MATERI.find((m) => m.id === id);

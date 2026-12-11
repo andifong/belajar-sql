@@ -6,6 +6,7 @@ import { tags } from '@lezer/highlight';
 import { EditorView, keymap } from '@codemirror/view';
 import type { Skema } from '../../lib/db/schema';
 import { bahasaSql } from './sql-language';
+import { daftarkanEditorAktif, lepaskanEditorAktif, type EditorTerdaftar } from './editorAktif';
 import './sql-editor.css';
 
 type Props = {
@@ -31,10 +32,20 @@ const warnaSintaks = HighlightStyle.define([
   { tag: tags.keyword, color: 'var(--hl-keyword)', fontWeight: '600' },
   { tag: [tags.string, tags.special(tags.string)], color: 'var(--hl-string)' },
   { tag: [tags.number, tags.bool, tags.null], color: 'var(--hl-number)' },
-  { tag: [tags.function(tags.variableName), tags.standard(tags.name)], color: 'var(--hl-function)' },
+  {
+    tag: [tags.function(tags.variableName), tags.standard(tags.name)],
+    color: 'var(--hl-function)',
+  },
   { tag: [tags.typeName, tags.className], color: 'var(--hl-function)' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: 'var(--hl-comment)', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation, tags.separator, tags.paren], color: 'var(--hl-operator)' },
+  {
+    tag: [tags.comment, tags.lineComment, tags.blockComment],
+    color: 'var(--hl-comment)',
+    fontStyle: 'italic',
+  },
+  {
+    tag: [tags.operator, tags.punctuation, tags.separator, tags.paren],
+    color: 'var(--hl-operator)',
+  },
 ]);
 
 const theme = EditorView.theme({
@@ -88,7 +99,11 @@ const theme = EditorView.theme({
   },
   '&.cm-editor li[aria-selected] .cm-completionMatchedText': { color: 'inherit' },
   '&.cm-editor .cm-completionIcon': { opacity: '0.7', width: '1.2em' },
-  '&.cm-editor .cm-completionDetail': { color: 'var(--muted)', fontStyle: 'normal', marginLeft: '8px' },
+  '&.cm-editor .cm-completionDetail': {
+    color: 'var(--muted)',
+    fontStyle: 'normal',
+    marginLeft: '8px',
+  },
 });
 
 export function SqlEditor({
@@ -108,17 +123,29 @@ export function SqlEditor({
     viewRef.current?.dispatch({ effects: bahasa.current.reconfigure(bahasaSql(skema)) });
   }, [skema]);
 
-  useImperativeHandle(ref, () => ({
-    setValue(value) {
-      const view = viewRef.current;
-      if (!view) return;
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
-      view.focus();
-    },
-  }));
+  /** Mengganti seluruh isi editor lalu memfokuskannya. Perubahan ini bisa dibatalkan (Ctrl+Z). */
+  function gantiIsi(value: string) {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
+    view.focus();
+  }
+
+  useImperativeHandle(ref, () => ({ setValue: gantiIsi }));
   // Simpan callback terbaru di ref supaya editor tidak perlu dibuat ulang tiap render.
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
+
+  // Pendaftaran "editor aktif" untuk tombol "Salin ke editor" di cheatsheet (lihat editorAktif.ts):
+  // objeknya tetap sama selama editor ada, didaftarkan saat difokus, dilepas saat editor dibuang.
+  const terdaftar = useRef<EditorTerdaftar>(null);
+  terdaftar.current ??= { label, setValue: gantiIsi };
+  terdaftar.current.label = label;
+
+  useEffect(() => {
+    const editor = terdaftar.current!;
+    return () => lepaskanEditorAktif(editor);
+  }, []);
 
   useEffect(() => {
     const view = new EditorView({
@@ -137,6 +164,11 @@ export function SqlEditor({
         ),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+        }),
+        EditorView.domEventHandlers({
+          focus: () => {
+            daftarkanEditorAktif(terdaftar.current!);
+          },
         }),
       ],
     });

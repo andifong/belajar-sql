@@ -9,6 +9,7 @@ import { ContohQuery } from './ContohQuery';
 import { Exercise } from './Exercise';
 import { LABEL_LEVEL } from './LessonIndex';
 import { TeksKode } from '../../app/TeksKode';
+import { Cheatsheet } from '../cheatsheet/CheatsheetPanel';
 import './lessons.css';
 
 type Props = {
@@ -183,6 +184,8 @@ export function LessonPage({ materi, loadEngine = loadBrowserEngine }: Props) {
           </a>
         )}
       </nav>
+
+      <Cheatsheet />
     </article>
   );
 }

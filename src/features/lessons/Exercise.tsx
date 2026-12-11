@@ -16,6 +16,7 @@ import {
   type TabelSesudah,
 } from './jalankan';
 import { StrukturTerbentuk } from './StrukturTerbentuk';
+import { Hints, type TingkatPetunjuk } from './Hints';
 import { TeksKode } from '../../app/TeksKode';
 
 type Props = {
@@ -32,7 +33,17 @@ type Props = {
   selesai?: boolean;
   /** Semua latihan di materi ini sudah selesai (mengubah pesan saat benar). */
   semuaSelesai?: boolean;
-  onBenar?: () => void;
+  /** Tingkat petunjuk yang sudah dibuka sebelumnya (untuk progres tersimpan, T11). Default 0. */
+  petunjukAwal?: TingkatPetunjuk;
+  /** Soal ini dulu diselesaikan dengan bantuan jawaban (untuk progres tersimpan, T11). */
+  dibantuAwal?: boolean;
+  /** Dipanggil saat petunjuk 1, 2, atau jawaban (3) dibuka. */
+  onPetunjukDibuka?: (tingkat: 1 | 2 | 3) => void;
+  /**
+   * Dipanggil setiap kali jawaban benar. `dibantu` true bila soal diselesaikan setelah melihat
+   * jawaban (soal yang sudah pernah benar tanpa bantuan tidak berubah menjadi dibantu).
+   */
+  onBenar?: (info: { dibantu: boolean }) => void;
 };
 
 type Keluaran = ({ aksi: 'jalan' } & HasilJalan) | { aksi: 'cek'; hasil: HasilCekJawaban };
@@ -46,11 +57,16 @@ export function Exercise({
   disorot,
   selesai,
   semuaSelesai,
+  petunjukAwal = 0,
+  dibantuAwal = false,
+  onPetunjukDibuka,
   onBenar,
 }: Props) {
   const [keluaran, setKeluaran] = useState<Keluaran | null>(null);
   /** Kalimat pendek untuk pembaca layar; `ke` dinaikkan supaya teks yang sama tetap diumumkan ulang. */
   const [pengumuman, setPengumuman] = useState({ teks: '', ke: 0 });
+  const [petunjukDibuka, setPetunjukDibuka] = useState<TingkatPetunjuk>(petunjukAwal);
+  const [dibantu, setDibantu] = useState(dibantuAwal);
   const sqlRef = useRef('');
   const editorRef = useRef<SqlEditorHandle>(null);
   const judulRef = useRef<HTMLHeadingElement>(null);
@@ -84,7 +100,23 @@ export function Exercise({
           ? `Latihan ${nomor} belum tepat. Perbedaannya ditampilkan di bawah editor.`
           : '';
     setPengumuman((p) => ({ teks, ke: p.ke + 1 }));
-    if (hasil.status === 'benar') onBenar?.();
+    if (hasil.status === 'benar') {
+      // Dibantu hanya bila jawaban sudah dilihat dan soal belum pernah benar tanpa bantuan.
+      const jadiDibantu = dibantu || (petunjukDibuka >= 3 && !selesai);
+      setDibantu(jadiDibantu);
+      onBenar?.({ dibantu: jadiDibantu });
+    }
+  }
+
+  function bukaPetunjuk(tingkat: 1 | 2 | 3) {
+    setPetunjukDibuka(tingkat);
+    onPetunjukDibuka?.(tingkat);
+  }
+
+  /** "Salin ke editor": isi editor dengan jawaban (editor ikut difokuskan). */
+  function salinKeEditor(sql: string) {
+    sqlRef.current = sql;
+    editorRef.current?.setValue(sql);
   }
 
   /** Tombol Perbaiki: betulkan salah ketik di editor, lalu ulangi aksi terakhir (jalankan atau cek). */
@@ -106,9 +138,15 @@ export function Exercise({
         <h3 id={idJudul} ref={judulRef} tabIndex={-1}>
           Latihan {nomor}
         </h3>
-        {selesai && (
+        {selesai && !dibantu && (
           <span className="latihan-lencana">
             <span aria-hidden="true">✅</span> Selesai
+          </span>
+        )}
+        {selesai && dibantu && (
+          <span className="latihan-lencana dibantu" title="Diselesaikan setelah melihat jawaban">
+            <Ikon nama="lampu" />
+            Selesai (dibantu)
           </span>
         )}
         {disorot && !selesai && (
@@ -153,7 +191,14 @@ export function Exercise({
         </div>
       </div>
 
-      {/* T10: tombol petunjuk bertahap (Petunjuk 1 → Petunjuk 2 → Lihat jawaban) masuk di sini. */}
+      <Hints
+        idDasar={`latihan-${latihan.id}`}
+        petunjuk={latihan.petunjuk}
+        kunci={latihan.kunci}
+        dibuka={petunjukDibuka}
+        onBuka={bukaPetunjuk}
+        onSalin={salinKeEditor}
+      />
 
       <p className="sr-only" aria-live="polite">
         {pengumuman.teks && <span key={pengumuman.ke}>{pengumuman.teks}</span>}

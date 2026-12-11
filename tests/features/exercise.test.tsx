@@ -74,8 +74,15 @@ describe('Exercise', () => {
     expect(within(kotak).getByText('pesanan', { selector: 'code' })).toBeInTheDocument();
     expect(kotak.querySelector('.cm-editor')).not.toBeNull();
     expect(within(kotak).getByRole('button', { name: 'Jalankan' })).toBeEnabled();
-    // Petunjuk bertahap baru dibuat di T10.
-    expect(within(kotak).queryByRole('button', { name: /petunjuk/i })).toBeNull();
+    // Petunjuk bertahap (T10): hanya Petunjuk 1 yang bisa dibuka di awal.
+    expect(within(kotak).getByRole('button', { name: 'Petunjuk 1' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
+    expect(within(kotak).getByRole('button', { name: 'Lihat jawaban' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('jawaban benar memunculkan ✅ dan memanggil onBenar', async () => {

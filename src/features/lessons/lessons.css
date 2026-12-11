@@ -391,3 +391,122 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* ===== Petunjuk bertahap (T10) ===== */
+.latihan-lencana.dibantu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.petunjuk {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.petunjuk-tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.petunjuk-buka {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Mengalahkan button:hover dari theme.css supaya tombol terkunci tidak tampak bisa diklik. */
+.petunjuk-tombol button.petunjuk-buka[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+  border-color: var(--border);
+}
+
+.petunjuk-buka .ikon-svg {
+  color: var(--brand);
+}
+
+.petunjuk-buka[aria-expanded='true'] {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.petunjuk-isi {
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  background: var(--warn-bg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Kotak dengan display eksplisit (mis. jawaban: grid) tetap harus tunduk pada atribut hidden. */
+.petunjuk-isi[hidden] {
+  display: none;
+}
+
+.petunjuk-isi:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.petunjuk-isi code {
+  background: var(--surface);
+}
+
+.petunjuk-jawaban {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  border-left-color: var(--info);
+  background: var(--info-bg);
+}
+
+.petunjuk-jawaban pre {
+  justify-self: stretch;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.petunjuk-jawaban pre code {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.petunjuk-konfirmasi {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warn);
+  background: var(--surface-2);
+}
+
+.petunjuk-konfirmasi p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.petunjuk-konfirmasi p:focus {
+  outline: none;
+}
+
+.petunjuk-konfirmasi-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

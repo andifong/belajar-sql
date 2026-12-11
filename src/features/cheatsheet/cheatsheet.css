@@ -1,0 +1,295 @@
+/* ===== Cheatsheet: tombol melayang, laci bawah (HP), panel samping (laptop ≥ 960px) ===== */
+:root {
+  --lebar-cheatsheet: 400px;
+  /* Tinggi header aplikasi di laptop (satu baris), dihitung dari theme.css: padding .app-header-inner
+     10px + 10px, .brand-mark 34px, border-bottom .app-header 1px. Ubah nilai ini bila salah satunya
+     diubah, supaya panel samping tetap mulai tepat di bawah header. */
+  --tinggi-header: 55px;
+}
+
+/* Tombol pembuka: melayang di pojok kanan bawah supaya terjangkau dari mana saja di halaman. */
+.cheatsheet-buka {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+
+.cheatsheet-buka:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+/* Ruang di bawah halaman supaya tombol melayang tidak menutupi isi terakhir. */
+.app-main:has(.cheatsheet-buka) {
+  padding-bottom: 96px;
+}
+
+.cheatsheet-latar {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.45);
+  animation: cheatsheet-pudar 0.15s ease-out;
+}
+
+/* HP: laci dari bawah. Animasi masuk hanya bergeser (tanpa memudar), jadi laci tetap terlihat
+   walau animasinya tertahan. */
+.cheatsheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  max-height: 85dvh;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.25);
+  animation: cheatsheet-naik 0.2s ease-out;
+}
+
+.cheatsheet-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 8px 16px;
+}
+
+.cheatsheet-kepala h2 {
+  font-size: 18px;
+}
+
+.cheatsheet-tutup {
+  padding: 8px;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.cheatsheet-alat {
+  display: grid;
+  gap: 6px;
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cheatsheet-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cheatsheet-cari {
+  width: 100%;
+  font: inherit;
+  /* 16px mencegah Safari di HP memperbesar halaman saat kotak ini difokus. */
+  font-size: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cheatsheet-cari:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.cheatsheet-tujuan {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cheatsheet-tujuan strong {
+  color: var(--text);
+}
+
+.cheatsheet-pesan {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  animation: muncul 0.2s ease-out;
+}
+
+.cheatsheet-pesan .ikon-svg {
+  color: var(--success);
+}
+
+.cheatsheet-pesan.gagal {
+  background: var(--danger-bg);
+}
+
+.cheatsheet-pesan.gagal .ikon-svg {
+  color: var(--danger);
+}
+
+/* Wadah pesan selalu ada (untuk pembaca layar); saat kosong tidak memakan tempat. */
+.cheatsheet-pesan:empty {
+  margin-top: -6px;
+  padding: 0;
+  background: none;
+}
+
+.cheatsheet-isi {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 24px;
+}
+
+.cheatsheet-kosong {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cheatsheet-topik {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cheatsheet-topik:last-child {
+  border-bottom: none;
+}
+
+.cheatsheet-topik h3 {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.cheatsheet-ringkas,
+.cheatsheet-catatan {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cheatsheet-catatan {
+  padding: 6px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--warn-bg);
+}
+
+.cheatsheet-topik pre {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  /* Baris panjang turun ke bawah, tidak memaksa scroll samping (penting di 360px). */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Kode di dalam blok tidak memakai gaya kode sebaris (latar dan bingkai per baris). */
+.cheatsheet-topik pre code {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+}
+
+.cheatsheet-sintaks {
+  margin-top: 8px !important;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  /* Token --border terlalu samar untuk garis putus-putus di mode gelap. */
+  border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.cheatsheet-contoh {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.cheatsheet-contoh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 4px 4px 4px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.cheatsheet-contoh-judul {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cheatsheet-salin {
+  padding: 4px 10px;
+  font-size: 12px;
+  gap: 6px;
+}
+
+@keyframes cheatsheet-naik {
+  from {
+    transform: translateY(24px);
+  }
+}
+
+@keyframes cheatsheet-pudar {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Laptop: panel samping di kanan, halaman tetap bisa dipakai di sebelahnya. */
+@media (min-width: 960px) {
+  .cheatsheet {
+    top: var(--tinggi-header);
+    left: auto;
+    width: var(--lebar-cheatsheet);
+    max-height: none;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.08);
+    animation-name: cheatsheet-geser;
+  }
+
+  /* Isi halaman bergeser supaya tidak tertutup panel. */
+  .app-main:has(.cheatsheet) {
+    padding-right: calc(var(--lebar-cheatsheet) + 16px);
+  }
+}
+
+@keyframes cheatsheet-geser {
+  from {
+    transform: translateX(24px);
+  }
+}
+
+/* Selama panel/laci terbuka, tombol pembuka disembunyikan supaya tidak menutupi isi halaman
+   (mis. baris bawah tabel hasil); panel punya tombol tutup sendiri dan Esc. Fokus kembali ke tombol
+   ini setelah panel tertutup. */
+.cheatsheet-buka[aria-expanded='true'] {
+  visibility: hidden;
+}
