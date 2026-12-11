@@ -117,20 +117,21 @@ describe('Playground', () => {
 
   it('autocomplete di editor ikut berubah setelah DROP TABLE dan Reset', async () => {
     const jalankan = await renderReady();
+    // Skema editor diperbarui lewat useEffect setelah render, jadi saran ditunggu sampai berubah.
     const saranTabel = async () => {
       setEditorText('SELECT * FROM det');
       return saranDi(editorView().state);
     };
-    expect(await saranTabel()).toContain('detail_pesanan');
+    await waitFor(async () => expect(await saranTabel()).toContain('detail_pesanan'));
 
     setEditorText('DROP TABLE detail_pesanan;');
     fireEvent.click(jalankan);
     await screen.findByText(/berhasil dijalankan/i);
-    expect(await saranTabel()).not.toContain('detail_pesanan');
+    await waitFor(async () => expect(await saranTabel()).not.toContain('detail_pesanan'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset database' }));
     await screen.findByText(/dikembalikan ke kondisi awal/i);
-    expect(await saranTabel()).toContain('detail_pesanan');
+    await waitFor(async () => expect(await saranTabel()).toContain('detail_pesanan'));
   });
 
   it('Ctrl+Enter di editor menjalankan query', async () => {
