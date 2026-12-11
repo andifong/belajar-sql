@@ -18,7 +18,9 @@ import { fileURLToPath } from 'node:url';
 const STATUS_VALID = ['bekerja', 'menunggu', 'selesai', 'gagal', 'siaga'];
 const folderStatus = join(dirname(fileURLToPath(import.meta.url)), 'status');
 
-const [agen, status, tugas = '', langkah = ''] = process.argv.slice(2);
+const [namaAgen = '', status, tugas = '', langkah = ''] = process.argv.slice(2);
+// Nama disimpan dalam huruf kecil, jadi "pengembang-T7" dan "pengembang-t7" adalah agen yang sama.
+const agen = namaAgen.toLowerCase();
 if (!agen || !/^[a-z0-9-]+$/.test(agen) || !STATUS_VALID.includes(status)) {
   console.error('Pemakaian: node tim-agent/lapor.mjs <agen> <' + STATUS_VALID.join('|') + '> "<tugas>" ["<langkah>"]');
   process.exit(1);

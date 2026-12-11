@@ -104,10 +104,24 @@ function bacaCommit() {
 }
 
 async function keadaan() {
-  const agen = bacaDefinisiAgen().map((a) => ({
+  const definisi = bacaDefinisiAgen();
+  const agen = definisi.map((a) => ({
     ...a,
     ...(bacaJson(join(folderStatus, `${a.nama}.json`)) ?? { status: 'siaga', tugas: '', langkah: '' }),
   }));
+  // Agen yang berjalan bersamaan melapor dengan nama turunan, mis. "pengembang-T7".
+  // Kartunya ditaruh tepat setelah agen dasarnya dan memakai peran/model yang sama.
+  const fileStatus = existsSync(folderStatus) ? readdirSync(folderStatus).filter((f) => f.endsWith('.json')) : [];
+  for (const file of fileStatus.sort()) {
+    const nama = file.replace(/\.json$/, '');
+    if (definisi.some((d) => d.nama === nama)) continue;
+    const dasar = definisi.find((d) => nama.startsWith(`${d.nama}-`));
+    const data = bacaJson(join(folderStatus, file));
+    if (!data) continue;
+    const kartu = { ...(dasar ?? { peran: '', model: '' }), ...data, nama };
+    const posisi = dasar ? agen.findLastIndex((a) => a.nama === dasar.nama || a.nama.startsWith(`${dasar.nama}-`)) + 1 : agen.length;
+    agen.splice(posisi, 0, kartu);
+  }
   return { agen, riwayat: bacaRiwayat(), progres: bacaProgres(), commit: await bacaCommit(), waktuServer: new Date().toISOString() };
 }
 
