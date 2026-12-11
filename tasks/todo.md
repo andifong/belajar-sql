@@ -97,16 +97,17 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 
 ## Fase 3: Satu materi end-to-end
 
-### T6: Checker SELECT
+### T6: Checker SELECT ✅ (selesai 2026-12-11)
 **Deskripsi:** Fungsi murni `cekHasil(hasilPengguna, hasilKunci, {cekUrutan})` yang mengembalikan `{benar, perbedaan}`. Jenis perbedaan: `jumlahKolom`, `barisKurang[]`, `barisLebih[]`, dan `urutanSalah`. Nama kolom diabaikan, dan angka dibandingkan dengan toleransi.
 **Kriteria:**
-- [ ] Hasil identik dengan urutan baris berbeda dianggap benar bila `cekUrutan: false`, dan salah bila `true`
-- [ ] Baris yang kurang dan yang berlebih dilaporkan dengan tepat, termasuk baris duplikat
-- [ ] Jumlah kolom yang berbeda dilaporkan, dan nilai `1.0` sama dengan `1`
+- [x] Hasil identik dengan urutan baris berbeda dianggap benar bila `cekUrutan: false`, dan salah bila `true`
+- [x] Baris yang kurang dan yang berlebih dilaporkan dengan tepat, termasuk baris duplikat
+- [x] Jumlah kolom yang berbeda dilaporkan, dan nilai `1.0` sama dengan `1`
 **Verifikasi:** standar
 **Dependensi:** T2
 **File:** `src/lib/checker/select.ts`, `tests/lib/checker-select.test.ts`
 **Ukuran:** S
+**Catatan:** angka pecahan dibandingkan dengan toleransi relatif 1e-9 (minimal absolut 1e-9); integer (termasuk 1.0) dan Infinity dibandingkan persis. `perbedaan` = `{ jumlahKolom: {diharapkan, didapat} | null, barisKurang, barisLebih, urutanSalah }`; baris kurang/lebih berisi nilai barisnya, siap untuk DiffView (T9). `urutanSalah` hanya diisi bila isi sudah sama. Pencocokan multiset memakai pencocokan bipartit maksimum (Kuhn), bukan hash atau serakah, karena toleransi tidak transitif; cukup cepat untuk data latihan yang kecil. Fungsi `nilaiSama` diekspor untuk dipakai ulang di T7.
 
 ### T7: Checker DML dan CREATE TABLE
 **Deskripsi:** `cekPerubahan`: jalankan query pengguna dan query kunci, masing-masing di database bersih yang terpisah. Untuk INSERT/UPDATE/DELETE, bandingkan isi tabel target memakai checker SELECT. Untuk CREATE TABLE, bandingkan struktur (nama kolom, tipe, NOT NULL, PK, UNIQUE, default) dan beri tahu bagian mana yang berbeda.
