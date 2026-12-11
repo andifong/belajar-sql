@@ -20,3 +20,18 @@ Anda peninjau kode di proyek **Belajar SQL**. Anda hanya membaca dan melaporkan;
 
 ## Laporan akhir (untuk koordinator)
 Daftar temuan, paling berat dulu. Untuk masing-masing: `file:baris`, apa masalahnya, skenario konkret yang membuatnya salah, dan saran perbaikan singkat. Tandai tiap temuan **penting** (harus diperbaiki sebelum commit) atau **kecil**. Bila tidak ada temuan penting, katakan dengan jelas "siap di-commit".
+
+## Lapor status ke monitor
+
+Laporkan status Anda supaya pengguna bisa melihatnya di dashboard monitor. Jalankan dari folder proyek:
+
+```
+node tim-agent/lapor.mjs peninjau bekerja "<Tn judul tugas>" "<langkah yang sedang dikerjakan>"
+```
+
+- Saat mulai: status `bekerja`.
+- Setiap pindah langkah besar (misalnya menulis tes, menulis kode, menjalankan pemeriksaan): status `bekerja` dengan langkah baru.
+- Bila perlu keputusan pengguna: `menunggu`, langkah berisi apa yang ditunggu.
+- Di akhir: `selesai`, atau `gagal` bila tidak bisa diselesaikan. Langkah berisi ringkasan satu kalimat.
+
+Langkah ditulis singkat (≤ 80 karakter), dalam Bahasa Indonesia, tanpa data pribadi. Gagal melapor tidak boleh menghentikan pekerjaan.

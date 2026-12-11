@@ -68,3 +68,21 @@ Contoh perintah ke koordinator:
 - "Minta peninjau mengecek perubahan sekarang."
 
 Koordinator melapor setelah tiap tugas atau gelombang dengan ringkasan: apa yang selesai, hasil tes, temuan penguji dan peninjau, lalu meminta persetujuan commit.
+
+## Dashboard monitor
+
+Untuk melihat daftar agen dan apa yang sedang dikerjakan masing-masing, jalankan dari folder proyek:
+
+```powershell
+node tim-agent/monitor/server.mjs
+```
+
+Lalu buka http://localhost:5180. Halaman diperbarui sendiri setiap 2 detik dan menampilkan:
+
+- **Kartu tiap agen**: status (Bekerja, Menunggu, Selesai, Gagal, Siaga), tugas, langkah yang sedang dikerjakan, dan sudah berapa lama.
+- **Aktivitas terbaru**: riwayat laporan semua agen.
+- **Progres proyek**: jumlah tugas selesai dari `tasks/todo.md`, tugas yang sedang dikerjakan ditandai, dan commit terakhir.
+
+Server hanya memakai modul bawaan Node (tanpa dependency) dan hanya bisa dibuka dari komputer ini. Hentikan dengan Ctrl+C.
+
+Setiap agen, termasuk koordinator, melapor dengan `node tim-agent/lapor.mjs <agen> <status> "<tugas>" "<langkah>"`. Status disimpan per agen di `tim-agent/status/` (tidak masuk git), jadi agen yang bekerja bersamaan tidak saling menimpa.

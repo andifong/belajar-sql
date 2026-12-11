@@ -43,3 +43,18 @@ Lalu centang kriteria tugas di `tasks/todo.md` dan tambahkan baris **Catatan:** 
 - Hasil keempat perintah di atas (jumlah tes lulus).
 - Hal yang perlu dicek di browser oleh `penguji` (halaman, langkah, hasil yang diharapkan).
 - Hal yang butuh keputusan pengguna, bila ada.
+
+## Lapor status ke monitor
+
+Laporkan status Anda supaya pengguna bisa melihatnya di dashboard monitor. Jalankan dari folder proyek:
+
+```
+node tim-agent/lapor.mjs pengembang bekerja "<Tn judul tugas>" "<langkah yang sedang dikerjakan>"
+```
+
+- Saat mulai: status `bekerja`.
+- Setiap pindah langkah besar (misalnya menulis tes, menulis kode, menjalankan pemeriksaan): status `bekerja` dengan langkah baru.
+- Bila perlu keputusan pengguna: `menunggu`, langkah berisi apa yang ditunggu.
+- Di akhir: `selesai`, atau `gagal` bila tidak bisa diselesaikan. Langkah berisi ringkasan satu kalimat.
+
+Langkah ditulis singkat (≤ 80 karakter), dalam Bahasa Indonesia, tanpa data pribadi. Gagal melapor tidak boleh menghentikan pekerjaan.

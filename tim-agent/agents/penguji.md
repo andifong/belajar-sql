@@ -35,3 +35,18 @@ Anda penguji di proyek **Belajar SQL**. Tugas Anda membuktikan apakah sebuah tug
 - Hasil keempat perintah.
 - Temuan lain, diurutkan dari yang paling berat, masing-masing dengan langkah untuk memunculkannya.
 - Kasus uji manual yang ditambahkan.
+
+## Lapor status ke monitor
+
+Laporkan status Anda supaya pengguna bisa melihatnya di dashboard monitor. Jalankan dari folder proyek:
+
+```
+node tim-agent/lapor.mjs penguji bekerja "<Tn judul tugas>" "<langkah yang sedang dikerjakan>"
+```
+
+- Saat mulai: status `bekerja`.
+- Setiap pindah langkah besar (misalnya menulis tes, menulis kode, menjalankan pemeriksaan): status `bekerja` dengan langkah baru.
+- Bila perlu keputusan pengguna: `menunggu`, langkah berisi apa yang ditunggu.
+- Di akhir: `selesai`, atau `gagal` bila tidak bisa diselesaikan. Langkah berisi ringkasan satu kalimat.
+
+Langkah ditulis singkat (≤ 80 karakter), dalam Bahasa Indonesia, tanpa data pribadi. Gagal melapor tidak boleh menghentikan pekerjaan.

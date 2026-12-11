@@ -2,3 +2,6 @@ node_modules
 dist
 *.log
 *.tsbuildinfo
+
+# Status tim agen (dibuat ulang oleh tim-agent/lapor.mjs)
+tim-agent/status/

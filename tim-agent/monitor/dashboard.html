@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Monitor Tim Agen · Belajar SQL</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --surface: #fff; --surface-2: #eef2f5; --text: #16202a; --muted: #5b6875;
+    --border: #d8dee4; --accent: #0f766e; --accent-soft: #ccfbf1;
+    --kerja: #0f766e; --kerja-bg: #d5f5ef; --tunggu: #a16207; --tunggu-bg: #fdf3c7;
+    --selesai: #1d4ed8; --selesai-bg: #dbe7fe; --gagal: #b91c1c; --gagal-bg: #fde2e2;
+    --siaga: #5b6875; --siaga-bg: #e9edf1;
+    --radius: 12px; --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e141a; --surface: #161e26; --surface-2: #1d2731; --text: #e6edf3; --muted: #93a1ae;
+      --border: #2a3642; --accent: #2dd4bf; --accent-soft: #123a37;
+      --kerja: #2dd4bf; --kerja-bg: #123a37; --tunggu: #facc15; --tunggu-bg: #3a3212;
+      --selesai: #93b4ff; --selesai-bg: #1c2a4a; --gagal: #f87171; --gagal-bg: #3d1a1a;
+      --siaga: #93a1ae; --siaga-bg: #222c36;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1rem 1.5rem;
+    background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1; }
+  .merek { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.05rem; }
+  .merek-tanda { background: #16202a; color: #facc15; font: 700 0.8rem var(--mono); padding: 0.3rem 0.5rem; border-radius: 6px; }
+  .koneksi { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.85rem; }
+  .titik { width: 8px; height: 8px; border-radius: 50%; background: var(--siaga); }
+  .koneksi[data-ok='true'] .titik { background: var(--kerja); }
+  .koneksi[data-ok='false'] .titik { background: var(--gagal); }
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; display: grid; gap: 1.5rem; }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 0.75rem; }
+  .ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+  .angka { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; }
+  .angka b { display: block; font-size: 1.6rem; line-height: 1.2; }
+  .angka span { color: var(--muted); font-size: 0.85rem; }
+  .agen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+  .agen { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem;
+    display: grid; gap: 0.5rem; align-content: start; border-top: 4px solid var(--warna, var(--siaga)); }
+  .agen-kepala { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .agen-nama { font-weight: 700; font-size: 1.05rem; }
+  .agen-model { color: var(--muted); font: 0.75rem var(--mono); }
+  .lencana { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600;
+    padding: 0.15rem 0.55rem; border-radius: 999px; color: var(--warna); background: var(--warna-bg); white-space: nowrap; }
+  .lencana::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  [data-status='bekerja'] { --warna: var(--kerja); --warna-bg: var(--kerja-bg); }
+  [data-status='menunggu'] { --warna: var(--tunggu); --warna-bg: var(--tunggu-bg); }
+  [data-status='selesai'] { --warna: var(--selesai); --warna-bg: var(--selesai-bg); }
+  [data-status='gagal'] { --warna: var(--gagal); --warna-bg: var(--gagal-bg); }
+  [data-status='siaga'] { --warna: var(--siaga); --warna-bg: var(--siaga-bg); }
+  [data-status='bekerja'] .lencana::before { animation: denyut 1.4s ease-in-out infinite; }
+  @keyframes denyut { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { [data-status='bekerja'] .lencana::before { animation: none; } }
+  .agen-tugas { font-weight: 600; }
+  .agen-langkah { color: var(--muted); font-size: 0.9rem; }
+  .agen-peran { color: var(--muted); font-size: 0.82rem; border-top: 1px dashed var(--border); padding-top: 0.5rem; margin-top: auto;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .agen-waktu { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .kosong { color: var(--muted); font-style: italic; }
+  .dua-kolom { display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .dua-kolom { grid-template-columns: 3fr 2fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+  .riwayat { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; max-height: 420px; overflow: auto; }
+  .riwayat li { display: grid; grid-template-columns: 4.2rem 7.5rem 1fr; gap: 0.6rem; padding: 0.4rem 0.25rem;
+    border-bottom: 1px solid var(--border); font-size: 0.88rem; align-items: baseline; }
+  .riwayat time { color: var(--muted); font: 0.8rem var(--mono); }
+  .riwayat .siapa { font-weight: 600; color: var(--warna); }
+  .riwayat .apa { min-width: 0; overflow-wrap: anywhere; }
+  .bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 0.25rem 0 0.75rem; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: inherit; transition: width 0.4s; }
+  .tugas-daftar { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tugas-chip { font: 600 0.78rem var(--mono); padding: 0.2rem 0.45rem; border-radius: 6px; border: 1px solid var(--border);
+    color: var(--muted); background: var(--surface-2); }
+  .tugas-chip.selesai { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .tugas-chip.aktif { outline: 2px solid var(--kerja); outline-offset: 1px; color: var(--text); }
+  .commit { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.85rem; }
+  .commit code { font-family: var(--mono); color: var(--accent); margin-right: 0.4rem; }
+  footer { color: var(--muted); font-size: 0.8rem; text-align: center; padding: 0 1rem 1.5rem; }
+  @media (max-width: 520px) { main { padding: 1rem; } .riwayat li { grid-template-columns: 3.6rem 1fr; } .riwayat .apa { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="merek"><span class="merek-tanda">SQL</span> Monitor Tim Agen</div>
+  <div class="koneksi" id="koneksi" role="status" aria-live="polite"><span class="titik"></span><span id="koneksi-teks">Menghubungkan…</span></div>
+</header>
+
+<main>
+  <section aria-labelledby="judul-ringkas">
+    <h2 id="judul-ringkas">Ringkasan</h2>
+    <div class="ringkas" id="ringkas"></div>
+  </section>
+
+  <section aria-labelledby="judul-agen">
+    <h2 id="judul-agen">Agen</h2>
+    <div class="agen-grid" id="agen"></div>
+  </section>
+
+  <div class="dua-kolom">
+    <section class="panel" aria-labelledby="judul-riwayat">
+      <h2 id="judul-riwayat">Aktivitas terbaru</h2>
+      <ol class="riwayat" id="riwayat"></ol>
+    </section>
+    <section class="panel" aria-labelledby="judul-progres">
+      <h2 id="judul-progres">Progres proyek</h2>
+      <div id="progres-teks"></div>
+      <div class="bar" role="progressbar" id="progres-bar" aria-valuemin="0"><div></div></div>
+      <div class="tugas-daftar" id="tugas"></div>
+      <h2 style="margin-top: 1.25rem">Commit terakhir</h2>
+      <ul class="commit" id="commit"></ul>
+    </section>
+  </div>
+</main>
+<footer>Diperbarui otomatis setiap 2 detik · hanya di komputer ini (127.0.0.1)</footer>
+
+<script>
+  const LABEL = { bekerja: 'Bekerja', menunggu: 'Menunggu', selesai: 'Selesai', gagal: 'Gagal', siaga: 'Siaga' };
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, ...anak) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) k === 'class' ? (n.className = v) : n.setAttribute(k, v);
+    n.append(...anak.filter((a) => a !== null && a !== undefined));
+    return n;
+  };
+  const jam = (iso) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  function lalu(iso, sekarang) {
+    const s = Math.max(0, Math.round((sekarang - new Date(iso)) / 1000));
+    if (s < 60) return `${s} dtk lalu`;
+    if (s < 3600) return `${Math.floor(s / 60)} mnt lalu`;
+    if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
+    return `${Math.floor(s / 86400)} hari lalu`;
+  }
+  function durasi(iso, sekarang) {
+    const m = Math.max(0, Math.round((sekarang - new Date(iso)) / 60000));
+    return m < 60 ? `${m} mnt` : `${Math.floor(m / 60)} j ${m % 60} mnt`;
+  }
+
+  function gambar(d) {
+    const sekarang = new Date(d.waktuServer);
+    const hitung = (s) => d.agen.filter((a) => a.status === s).length;
+
+    $('ringkas').replaceChildren(
+      ...[
+        [hitung('bekerja'), 'agen sedang bekerja'],
+        [hitung('menunggu'), 'menunggu keputusan'],
+        [`${d.progres.selesai}/${d.progres.total}`, 'tugas selesai'],
+        [d.riwayat[0] ? lalu(d.riwayat[0].waktu, sekarang) : '–', 'aktivitas terakhir'],
+      ].map(([b, s]) => el('div', { class: 'angka' }, el('b', {}, String(b)), el('span', {}, s))),
+    );
+
+    $('agen').replaceChildren(
+      ...d.agen.map((a) =>
+        el(
+          'article',
+          { class: 'agen', 'data-status': a.status, 'aria-label': `${a.nama}: ${LABEL[a.status] ?? a.status}` },
+          el('div', { class: 'agen-kepala' },
+            el('div', {}, el('div', { class: 'agen-nama' }, a.nama), el('div', { class: 'agen-model' }, `model: ${a.model}`)),
+            el('span', { class: 'lencana' }, LABEL[a.status] ?? a.status)),
+          a.tugas ? el('div', { class: 'agen-tugas' }, a.tugas) : el('div', { class: 'kosong' }, 'Belum ada tugas'),
+          a.langkah ? el('div', { class: 'agen-langkah' }, a.langkah) : null,
+          a.diperbarui
+            ? el('div', { class: 'agen-waktu' },
+                a.status === 'bekerja' && a.mulai ? `Berjalan ${durasi(a.mulai, sekarang)} · ` : '',
+                `diperbarui ${lalu(a.diperbarui, sekarang)}`)
+            : null,
+          el('div', { class: 'agen-peran' }, a.peran),
+        ),
+      ),
+    );
+
+    $('riwayat').replaceChildren(
+      ...(d.riwayat.length
+        ? d.riwayat.map((r) =>
+            el('li', { 'data-status': r.status },
+              el('time', { datetime: r.waktu }, jam(r.waktu)),
+              el('span', { class: 'siapa' }, r.agen),
+              el('span', { class: 'apa' }, `${LABEL[r.status] ?? r.status}${r.tugas ? ' · ' + r.tugas : ''}${r.langkah ? ' — ' + r.langkah : ''}`)))
+        : [el('li', { class: 'kosong' }, 'Belum ada aktivitas.')]),
+    );
+
+    const pct = d.progres.total ? Math.round((d.progres.selesai / d.progres.total) * 100) : 0;
+    $('progres-teks').textContent = `${d.progres.selesai} dari ${d.progres.total} tugas selesai (${pct}%)`;
+    const bar = $('progres-bar');
+    bar.setAttribute('aria-valuemax', d.progres.total);
+    bar.setAttribute('aria-valuenow', d.progres.selesai);
+    bar.firstElementChild.style.width = pct + '%';
+    const aktif = d.agen.filter((a) => a.status === 'bekerja' || a.status === 'menunggu').map((a) => a.tugas).join(' ');
+    $('tugas').replaceChildren(
+      ...d.progres.tugas.map((t) =>
+        el('span', {
+          class: `tugas-chip${t.selesai ? ' selesai' : ''}${new RegExp(`\\b${t.id}\\b`).test(aktif) ? ' aktif' : ''}`,
+          title: `${t.id}: ${t.judul}${t.selesai ? ' (selesai)' : ''}`,
+        }, t.id)),
+    );
+    $('commit').replaceChildren(...d.commit.map((c) => el('li', {}, el('code', {}, c.hash), c.pesan)));
+  }
+
+  async function muat() {
+    const k = $('koneksi');
+    try {
+      const r = await fetch('/api/keadaan', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      gambar(await r.json());
+      k.dataset.ok = 'true';
+      $('koneksi-teks').textContent = 'Terhubung · ' + new Date().toLocaleTimeString('id-ID');
+    } catch {
+      k.dataset.ok = 'false';
+      $('koneksi-teks').textContent = 'Server monitor mati';
+    }
+  }
+  muat();
+  setInterval(muat, 2000);
+</script>
+</body>
+</html>
