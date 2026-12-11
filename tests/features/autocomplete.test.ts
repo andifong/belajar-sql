@@ -1,28 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
 import { EditorState } from '@codemirror/state';
 import initSqlJs from 'sql.js';
 import { createDb } from '../../src/lib/db';
-import { bacaSkema } from '../../src/lib/db/schema';
+import { bacaSkema, type Skema } from '../../src/lib/db/schema';
 import { bahasaSql } from '../../src/features/editor/sql-language';
+import { saranDi } from '../helpers/autocomplete';
 
 const SQL = await initSqlJs();
-const SKEMA = bacaSkema(createDb(SQL));
+const db = createDb(SQL);
+const SKEMA = bacaSkema(db);
+db.close();
 
 /** Saran autocomplete di akhir teks, seolah pengguna baru saja mengetik `teks`. */
-async function saranUntuk(teks: string, skema = SKEMA): Promise<string[]> {
-  const state = EditorState.create({ doc: teks, extensions: [bahasaSql(skema)] });
-  const context = new CompletionContext(state, teks.length, true);
-  const labels: string[] = [];
-  for (const sumber of state.languageDataAt<(c: CompletionContext) => unknown>('autocomplete', teks.length)) {
-    const hasil = (await sumber(context)) as CompletionResult | null;
-    if (!hasil) continue;
-    const ketikan = teks.slice(hasil.from);
-    for (const o of hasil.options) {
-      if (o.label.toLowerCase().startsWith(ketikan.toLowerCase())) labels.push(o.label);
-    }
-  }
-  return labels;
+function saranUntuk(teks: string, skema: Skema = SKEMA) {
+  return saranDi(EditorState.create({ doc: teks, extensions: [bahasaSql(skema)] }));
 }
 
 describe('autocomplete skema', () => {
@@ -44,7 +35,7 @@ describe('autocomplete skema', () => {
     expect(await saranUntuk('SELECT * FR')).toContain('FROM');
   });
 
-  it('tabel yang sudah dihapus tidak lagi disarankan', async () => {
+  it('bahasaSql hanya menyarankan tabel yang ada di skema yang diberikan', async () => {
     const tanpaDetail = Object.fromEntries(
       Object.entries(SKEMA).filter(([nama]) => nama !== 'detail_pesanan'),
     );

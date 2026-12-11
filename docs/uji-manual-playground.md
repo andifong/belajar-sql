@@ -62,9 +62,8 @@ Error tampil dalam Bahasa Indonesia, disertai saran 💡. Pesan asli SQLite bisa
 | D7 | Klik `pelanggan` di panel itu | Editor berisi `SELECT * FROM pelanggan;`, dan tabel 20 baris langsung tampil |
 | D8 | Klik **Tampilkan kolom** | Setiap tabel menampilkan keterangan singkat dan daftar kolomnya |
 | D9 | Jalankan `DROP TABLE detail_pesanan;` | `detail_pesanan` hilang dari panel, lalu muncul lagi setelah **Reset database** |
+| D10 | Jalankan `DELETE FROM kategori WHERE nama = 'Olahraga';` | "1 baris berubah", dan angka di panel ikut berubah (kategori 6 → 5) |
 | D11 | Ketik `SELECT * FROM pe` | Kotak saran muncul berisi `pelanggan` dan `pesanan`. Tekan Enter untuk memilih |
 | D12 | Ketik `SELECT pelanggan.` | Kotak saran berisi kolom `email`, `id`, `kota`, `nama`, `tanggal_daftar` |
 | D13 | Jalankan `DROP TABLE detail_pesanan;`, lalu ketik `FROM det` | `detail_pesanan` tidak lagi disarankan. Setelah **Reset database**, muncul lagi |
-| D10 | Jalankan `DELETE FROM kategori WHERE nama = 'Olahraga';` | "1 baris berubah", dan angka di panel ikut berubah (kategori 6 → 5) |
 
-Belum termasuk di sini: autocomplete nama tabel/kolom (T5).

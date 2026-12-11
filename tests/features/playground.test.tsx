@@ -3,21 +3,24 @@ import { EditorView } from '@codemirror/view';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import { Playground } from '../../src/features/playground/Playground';
+import { saranDi } from '../helpers/autocomplete';
 
 // Dimuat sekali untuk semua tes, seperti di browser.
 const engine = initSqlJs();
 const loadEngine = () => engine;
 
+function editorView() {
+  return EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement)!;
+}
+
 /** Mengganti isi editor CodeMirror di halaman. */
 function setEditorText(text: string) {
-  const dom = document.querySelector('.cm-editor') as HTMLElement;
-  const view = EditorView.findFromDOM(dom)!;
+  const view = editorView();
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
 }
 
 function getEditorText() {
-  const dom = document.querySelector('.cm-editor') as HTMLElement;
-  return EditorView.findFromDOM(dom)!.state.doc.toString();
+  return editorView().state.doc.toString();
 }
 
 async function renderReady() {
@@ -101,6 +104,24 @@ describe('Playground', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset database' }));
     expect(await within(daftar).findByRole('button', { name: /^detail_pesanan / })).toBeInTheDocument();
+  });
+
+  it('autocomplete di editor ikut berubah setelah DROP TABLE dan Reset', async () => {
+    const jalankan = await renderReady();
+    const saranTabel = async () => {
+      setEditorText('SELECT * FROM det');
+      return saranDi(editorView().state);
+    };
+    expect(await saranTabel()).toContain('detail_pesanan');
+
+    setEditorText('DROP TABLE detail_pesanan;');
+    fireEvent.click(jalankan);
+    await screen.findByText(/berhasil dijalankan/i);
+    expect(await saranTabel()).not.toContain('detail_pesanan');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset database' }));
+    await screen.findByText(/dikembalikan ke kondisi awal/i);
+    expect(await saranTabel()).toContain('detail_pesanan');
   });
 
   it('Ctrl+Enter di editor menjalankan query', async () => {
