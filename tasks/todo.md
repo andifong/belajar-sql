@@ -109,16 +109,17 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 **Ukuran:** S
 **Catatan:** angka pecahan dibandingkan dengan toleransi relatif 1e-9 (minimal absolut 1e-9); integer (termasuk 1.0) dan Infinity dibandingkan persis. `perbedaan` = `{ jumlahKolom: {diharapkan, didapat} | null, barisKurang, barisLebih, urutanSalah }`; baris kurang/lebih berisi nilai barisnya, siap untuk DiffView (T9). `urutanSalah` hanya diisi bila isi sudah sama. Pencocokan multiset memakai pencocokan bipartit maksimum (Kuhn), bukan hash atau serakah, karena toleransi tidak transitif; cukup cepat untuk data latihan yang kecil. Fungsi `nilaiSama` diekspor untuk dipakai ulang di T7.
 
-### T7: Checker DML dan CREATE TABLE
+### T7: Checker DML dan CREATE TABLE ✅ (selesai 2026-12-11)
 **Deskripsi:** `cekPerubahan`: jalankan query pengguna dan query kunci, masing-masing di database bersih yang terpisah. Untuk INSERT/UPDATE/DELETE, bandingkan isi tabel target memakai checker SELECT. Untuk CREATE TABLE, bandingkan struktur (nama kolom, tipe, NOT NULL, PK, UNIQUE, default) dan beri tahu bagian mana yang berbeda.
 **Kriteria:**
-- [ ] UPDATE yang lupa `WHERE` terdeteksi salah, dengan perbedaan baris ditampilkan
-- [ ] CREATE TABLE yang tidak punya constraint NOT NULL dilaporkan sebagai perbedaan
-- [ ] Query pengguna yang error dikembalikan sebagai error, bukan sebagai "salah"
+- [x] UPDATE yang lupa `WHERE` terdeteksi salah, dengan perbedaan baris ditampilkan
+- [x] CREATE TABLE yang tidak punya constraint NOT NULL dilaporkan sebagai perbedaan
+- [x] Query pengguna yang error dikembalikan sebagai error, bukan sebagai "salah"
 **Verifikasi:** standar
 **Dependensi:** T6
 **File:** `src/lib/checker/mutation.ts`, `src/lib/checker/schema-diff.ts`, `tests/lib/checker-mutation.test.ts`
 **Ukuran:** M
+**Catatan:** `cekPerubahan(SQL, sqlPengguna, sqlKunci, { jenis: 'ubah'|'buat', tabelTarget })`; tabel target diambil dari soal. Query pengguna dan kunci berjalan di dua DB bersih (semua pernyataan). Error pengguna → `{ ok: false, error }`; kunci error → dilempar (bug konten). `ubah`: isi `SELECT * FROM target` dibandingkan dengan `cekHasil` tanpa urutan, plus `kolom`, `tidakBerubah`, `tabelHilang`; perubahan pada tabel selain target tidak dinilai (sesuai SPEC). Untuk T9: periksa `tabelHilang` sebelum `perbedaan.jumlahKolom`, dan `benar` didahulukan atas `tidakBerubah`. `buat`: `perbedaanStruktur` (`tabelTidakAda` juga untuk VIEW/TEMP, `kolomKurang`/`kolomLebih`, `tipe`, `notNull`, `default`, `primaryKey`, `uniqueKurang`/`uniqueLebih`, `foreignKeyKurang`/`foreignKeyLebih`) dengan teks UI dari `jelaskanPerbedaanStruktur`. Nama tidak peka huruf besar-kecil; urutan kolom, PK, UNIQUE, dan FK diabaikan. Tipe dibandingkan menurut afinitas SQLite (`VARCHAR(50)` = `TEXT`). DEFAULT dibandingkan menurut nilainya (CURRENT_* menurut namanya). NOT NULL tidak dibandingkan pada alias rowid; UNIQUE yang sama dengan PK diabaikan. **Batasan untuk penulis T22:** CHECK, COLLATE, AUTOINCREMENT, dan kolom generated tidak dibandingkan; indeks UNIQUE parsial dihitung sebagai UNIQUE biasa; isi tabel di soal `buat` tidak dibandingkan — jangan buat soal yang jawabannya hanya bisa dibedakan lewat hal-hal itu. Sisa kecil (ditunda): bila tipe beda afinitas, DEFAULT yang sama bisa ikut dilaporkan beda; `REFERENCES x` tanpa kolom ke tabel yang tidak ada menghasilkan teks `x(?)`. Dikerjakan tim agen (gelombang 2).
 
 ### T8: Model konten dan materi "SELECT"
 **Deskripsi:** Tipe `Lesson` dan `Latihan` (lihat contoh di SPEC.md, ditambah field `jenis: 'select' | 'ubah' | 'buat'` dan `tabelTarget`), registri materi, dan materi pertama "SELECT" yang lengkap. Tes validasi konten berjalan untuk semua materi di registri.
@@ -220,15 +221,16 @@ Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul noti
 **File:** `src/content/cheatsheet.ts`, `src/features/cheatsheet/CheatsheetPanel.tsx`, `src/lib/search.ts`, `tests/lib/search.test.ts`
 **Ukuran:** M
 
-### T15: Penjelajah tabel
+### T15: Penjelajah tabel ✅ (selesai 2026-12-11)
 **Deskripsi:** Daftar tabel data contoh. Setiap tabel bisa dibuka untuk melihat struktur (kolom, tipe, PK/FK) dan isinya dengan paginasi 20 baris. Bisa diakses dari materi dan playground.
 **Kriteria:**
-- [ ] Semua 5 tabel tampil dengan struktur yang benar
-- [ ] Tabel dengan lebih dari 20 baris punya paginasi yang berfungsi
+- [x] Semua 5 tabel tampil dengan struktur yang benar
+- [x] Tabel dengan lebih dari 20 baris punya paginasi yang berfungsi
 **Verifikasi:** standar + cek manual
 **Dependensi:** T5
 **File:** `src/features/explorer/TableExplorer.tsx`, `src/lib/db/schema.ts`
 **Ukuran:** S
+**Catatan:** Rute `#/tabel` dan `#/tabel/<nama>`, menu "Tabel", dan tautan "Lihat struktur lengkap" di panel tabel playground. Akses dari materi menyusul di T9. Penjelajah memakai database contoh sendiri (data asli, tidak terpengaruh playground). Logika di `schema.ts`: `bacaStruktur` (PRAGMA table_info + foreign_key_list), `bacaIsi` (20 baris, ORDER BY rowid), `infoHalaman`. Tes struktur dicocokkan langsung dengan CREATE TABLE di `sample-db.sql`. Tombol paginasi hanya muncul bila lebih dari 20 baris; di ujung paginasi fokus keyboard pindah ke tombol lawan. `ResultTable` dapat prop opsional `judul`/`info`/`kaki`. Gaya `button.tautan` sekarang di `theme.css`. Uji manual di `docs/uji-manual-penjelajah.md`. Dikerjakan tim agen (gelombang 2).
 
 ### T16: Layout responsif dan mode gelap
 **Deskripsi:** Navigasi bawah di HP dan sidebar di laptop. Tabel hasil bisa digulir di dalam kotaknya sendiri. Toolbar cepat di atas editor (Jalankan, `SELECT`, `FROM`, `WHERE`, `*`, `;`) khusus di HP. Variabel warna untuk mode terang dan gelap mengikuti pengaturan sistem.

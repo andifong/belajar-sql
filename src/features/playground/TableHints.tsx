@@ -64,6 +64,9 @@ export function TableHints({ tabel, onPilih }: Props) {
           </ul>
         </>
       )}
+      <p className="petunjuk-tabel-kaki">
+        <a href="#/tabel">Lihat struktur lengkap</a>
+      </p>
     </section>
   );
 }

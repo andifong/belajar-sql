@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { QueryResult, SqlValue } from '../../lib/db';
 import type { KonteksError, Perbaikan } from '../../lib/errors';
 import { Ikon } from '../../app/Ikon';
@@ -9,9 +10,15 @@ type Props = {
   /** Query dan nama tabel/kolom yang ada, untuk saran perbaikan saat error. */
   konteks?: KonteksError;
   onPerbaiki?: (perbaikan: Perbaikan) => void;
+  /** Judul panel (bawaan "Hasil"). */
+  judul?: string;
+  /** Pengganti teks jumlah baris di kanan judul. */
+  info?: ReactNode;
+  /** Isi tambahan di bawah tabel, mis. tombol paginasi. */
+  kaki?: ReactNode;
 };
 
-export function ResultTable({ result, konteks, onPerbaiki }: Props) {
+export function ResultTable({ result, konteks, onPerbaiki, judul = 'Hasil', info, kaki }: Props) {
   if (!result.ok) {
     return <ErrorView pesan={result.error} konteks={konteks} onPerbaiki={onPerbaiki} />;
   }
@@ -30,10 +37,14 @@ export function ResultTable({ result, konteks, onPerbaiki }: Props) {
   return (
     <div className="panel hasil">
       <div className="panel-bar">
-        <span className="panel-title">Hasil</span>
+        <span className="panel-title">{judul}</span>
         <span className="hasil-info">
-          {result.baris.length} baris
-          {result.baris.length === 0 && ' (tidak ada data yang cocok)'}
+          {info ?? (
+            <>
+              {result.baris.length} baris
+              {result.baris.length === 0 && ' (tidak ada data yang cocok)'}
+            </>
+          )}
         </span>
       </div>
       <div className="hasil-scroll">
@@ -58,6 +69,7 @@ export function ResultTable({ result, konteks, onPerbaiki }: Props) {
           </tbody>
         </table>
       </div>
+      {kaki}
     </div>
   );
 }

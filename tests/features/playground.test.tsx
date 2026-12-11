@@ -93,6 +93,15 @@ describe('Playground', () => {
     expect(await screen.findByText('20 baris', { selector: '.hasil-info' })).toBeInTheDocument();
   });
 
+  it('panel tabel punya tautan ke penjelajah tabel', async () => {
+    await renderReady();
+    const daftar = screen.getByRole('region', { name: 'Tabel yang bisa dicoba' });
+    expect(within(daftar).getByRole('link', { name: 'Lihat struktur lengkap' })).toHaveAttribute(
+      'href',
+      '#/tabel',
+    );
+  });
+
   it('daftar tabel ikut berubah setelah DROP TABLE dan kembali setelah Reset', async () => {
     const jalankan = await renderReady();
     const daftar = screen.getByRole('region', { name: 'Tabel yang bisa dicoba' });

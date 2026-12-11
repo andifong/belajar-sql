@@ -154,6 +154,20 @@ button:disabled {
   cursor: default;
 }
 
+/* Tombol yang tampil seperti tautan (dipakai playground dan penjelajah tabel). */
+button.tautan {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+button.tautan:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
 /* ===== Ikon ===== */
 .ikon-svg {
   width: 1.15em;

@@ -1,3 +1,4 @@
+import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
 import { useRoute, type Route } from './route';
 
@@ -5,7 +6,13 @@ const NAV: { page: Route['page']; label: string; href: string }[] = [
   { page: 'dashboard', label: 'Dashboard', href: '#/' },
   { page: 'materi', label: 'Materi', href: '#/materi' },
   { page: 'playground', label: 'Playground', href: '#/playground' },
+  { page: 'tabel', label: 'Tabel', href: '#/tabel' },
 ];
+
+/** Membuka tabel lain di penjelajah juga mengubah alamat, supaya bisa dibagikan dan tombol Kembali berfungsi. */
+function bukaTabel(nama: string) {
+  window.location.hash = `#/tabel/${encodeURIComponent(nama)}`;
+}
 
 export function App() {
   const route = useRoute();
@@ -48,7 +55,9 @@ function Page({ route }: { route: Route }) {
           <header className="page-head">
             <p className="eyebrow">Progres belajar</p>
             <h1>Dashboard</h1>
-            <p className="page-lead">Ringkasan progres, materi yang sedang dikerjakan, dan lencana.</p>
+            <p className="page-lead">
+              Ringkasan progres, materi yang sedang dikerjakan, dan lencana.
+            </p>
           </header>
           <div className="panel segera">
             <strong>Segera hadir</strong>
@@ -63,7 +72,9 @@ function Page({ route }: { route: Route }) {
           <header className="page-head">
             <p className="eyebrow">Dasar · Menengah · Lanjutan</p>
             <h1>Materi</h1>
-            <p className="page-lead">21 materi SQL lengkap dengan penjelasan singkat dan latihan.</p>
+            <p className="page-lead">
+              21 materi SQL lengkap dengan penjelasan singkat dan latihan.
+            </p>
           </header>
           <div className="panel segera">
             <strong>Segera hadir</strong>
@@ -73,5 +84,7 @@ function Page({ route }: { route: Route }) {
       );
     case 'playground':
       return <Playground />;
+    case 'tabel':
+      return <TableExplorer tabelAwal={route.tabel} onPilih={bukaTabel} />;
   }
 }

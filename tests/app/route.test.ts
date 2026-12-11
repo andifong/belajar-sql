@@ -12,6 +12,12 @@ describe('parseHash', () => {
     expect(parseHash('#/playground')).toEqual({ page: 'playground' });
   });
 
+  it('mengenali penjelajah tabel, dengan atau tanpa nama tabel', () => {
+    expect(parseHash('#/tabel')).toEqual({ page: 'tabel' });
+    expect(parseHash('#/tabel/produk')).toEqual({ page: 'tabel', tabel: 'produk' });
+    expect(parseHash('#/tabel/detail_pesanan')).toEqual({ page: 'tabel', tabel: 'detail_pesanan' });
+  });
+
   it('hash tak dikenal → dashboard', () => {
     expect(parseHash('#/tidak-ada')).toEqual({ page: 'dashboard' });
   });

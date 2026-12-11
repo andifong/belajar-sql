@@ -1,0 +1,249 @@
+/* ===== Tata letak ===== */
+.penjelajah-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.penjelajah-utama {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0; /* supaya tabel lebar tidak mendorong halaman */
+}
+
+@media (min-width: 960px) {
+  .penjelajah-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .penjelajah-daftar {
+    position: sticky;
+    top: 76px;
+  }
+}
+
+.penjelajah-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ===== Daftar tabel ===== */
+/* Layar kecil: chip ringkas supaya isi tabel tidak terdorong jauh ke bawah. */
+.penjelajah-daftar ul {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.penjelajah-item {
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: transparent;
+  text-align: left;
+}
+
+.penjelajah-item:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.penjelajah-item[aria-current='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.penjelajah-item-nama {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.penjelajah-item[aria-current='true'] .penjelajah-item-nama {
+  color: var(--accent);
+}
+
+.penjelajah-item-ikon {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+.penjelajah-item-angka {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.penjelajah-item-ket {
+  display: none;
+}
+
+/* Layar lebar: daftar vertikal di kolom samping, dengan keterangan singkat. */
+@media (min-width: 960px) {
+  .penjelajah-daftar ul {
+    display: block;
+    padding: 6px;
+  }
+
+  .penjelajah-daftar li + li {
+    margin-top: 2px;
+  }
+
+  .penjelajah-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    padding: 8px 10px;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+  }
+
+  .penjelajah-item:hover:not(:disabled) {
+    border-color: transparent;
+  }
+
+  .penjelajah-item[aria-current='true'],
+  .penjelajah-item[aria-current='true']:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .penjelajah-item-ket {
+    display: block;
+    grid-column: 1 / -1;
+    padding-left: 22px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+}
+
+/* ===== Kepala tabel yang dibuka ===== */
+.penjelajah-kepala h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.penjelajah-kepala h2 .ikon-svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.penjelajah-kepala p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+/* ===== Struktur ===== */
+.struktur-kolom {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.struktur-tipe {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.struktur-kosong {
+  color: var(--muted);
+}
+
+.kunci {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.kunci-pk {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
+
+.kunci-fk {
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
+}
+
+.kunci-fk-isi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.kunci-fk-isi button.tautan {
+  font-family: var(--font-mono);
+}
+
+.struktur-legenda {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.struktur-legenda strong {
+  color: var(--text);
+}
+
+/* Isi tabel paling banyak 20 baris, jadi tidak perlu digulir ke bawah di dalam panel. */
+.penjelajah .hasil-scroll {
+  max-height: none;
+}
+
+/* ===== Paginasi ===== */
+.paginasi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+.paginasi-info {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.paginasi-tombol {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.penjelajah-kosong {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}

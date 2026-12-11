@@ -256,15 +256,14 @@
   padding: 10px;
 }
 
-button.tautan {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--accent);
+.petunjuk-tabel-kaki {
+  margin: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
   font-size: 13px;
-  font-weight: 500;
 }
 
-button.tautan:hover:not(:disabled) {
-  text-decoration: underline;
+.petunjuk-tabel-kaki a {
+  color: var(--accent);
+  font-weight: 500;
 }
