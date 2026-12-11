@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 
 export type Route =
   | { page: 'dashboard' }
-  | { page: 'materi' }
+  /** Daftar materi, atau satu materi bila `id` diisi (mis. "#/materi/select"). */
+  | { page: 'materi'; id?: string }
   | { page: 'playground' }
   /** Penjelajah tabel; `tabel` diisi bila hash menunjuk satu tabel (mis. "#/tabel/produk"). */
   | { page: 'tabel'; tabel?: string };
@@ -12,7 +13,7 @@ export function parseHash(hash: string): Route {
   const [path, sub] = hash.replace(/^#\/?/, '').split('/');
   switch (path) {
     case 'materi':
-      return { page: 'materi' };
+      return sub ? { page: 'materi', id: bacaBagian(sub) } : { page: 'materi' };
     case 'playground':
       return { page: 'playground' };
     case 'tabel':

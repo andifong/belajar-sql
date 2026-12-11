@@ -1,5 +1,5 @@
-import { Fragment } from 'react';
 import { Ikon } from '../../app/Ikon';
+import { TeksKode } from '../../app/TeksKode';
 import { terjemahkanError, type KonteksError, type Perbaikan } from '../../lib/errors';
 import './results.css';
 
@@ -24,7 +24,7 @@ export function ErrorView({ pesan, konteks, onPerbaiki }: Props) {
         <div>
           <span className="hasil-error-label">Ada yang salah</span>
           <p className="hasil-error-judul">
-            <Kode teks={t.judul} />
+            <TeksKode teks={t.judul} />
           </p>
         </div>
       </div>
@@ -35,7 +35,7 @@ export function ErrorView({ pesan, konteks, onPerbaiki }: Props) {
         </span>
         <span className="hasil-error-saran-teks">
           <span className="hasil-error-label saran">Saran</span>
-          <Kode teks={t.saran} />
+          <TeksKode teks={t.saran} />
         </span>
         {perbaikan && (
           <button
@@ -54,16 +54,5 @@ export function ErrorView({ pesan, konteks, onPerbaiki }: Props) {
         <pre>{t.asli}</pre>
       </details>
     </div>
-  );
-}
-
-/** Menampilkan bagian `seperti ini` sebagai kode. */
-function Kode({ teks }: { teks: string }) {
-  return (
-    <>
-      {teks.split('`').map((bagian, i) => (
-        <Fragment key={i}>{i % 2 === 1 ? <code>{bagian}</code> : bagian}</Fragment>
-      ))}
-    </>
   );
 }

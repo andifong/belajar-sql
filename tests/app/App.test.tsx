@@ -55,4 +55,25 @@ describe('App', () => {
     expect(window.location.hash).toBe('#/tabel/produk');
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('produk');
   });
+
+  it('#/materi menampilkan daftar materi, #/materi/<id> membuka materinya', () => {
+    window.location.hash = '#/materi';
+    render(<App />);
+    expect(screen.queryByText('Segera hadir')).toBeNull();
+    const tautan = screen.getByRole('link', { name: /SELECT/ });
+    expect(tautan).toHaveAttribute('href', '#/materi/select');
+
+    goTo('#/materi/select');
+    expect(screen.getByRole('heading', { level: 1, name: 'SELECT' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
+    expect(within(nav).getByRole('link', { name: 'Materi' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('id materi yang tidak dikenal menampilkan pesan ramah dan tautan ke daftar', () => {
+    window.location.hash = '#/materi/tidak-ada';
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Materi tidak ditemukan');
+    expect(screen.getByText('tidak-ada', { selector: 'code' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /daftar materi/i })).toHaveAttribute('href', '#/materi');
+  });
 });

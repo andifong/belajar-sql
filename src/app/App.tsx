@@ -1,3 +1,6 @@
+import { cariMateri } from '../content';
+import { LessonIndex } from '../features/lessons/LessonIndex';
+import { LessonPage, MateriTidakDitemukan } from '../features/lessons/LessonPage';
 import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
 import { useRoute, type Route } from './route';
@@ -66,22 +69,16 @@ function Page({ route }: { route: Route }) {
           </div>
         </>
       );
-    case 'materi':
-      return (
-        <>
-          <header className="page-head">
-            <p className="eyebrow">Dasar · Menengah · Lanjutan</p>
-            <h1>Materi</h1>
-            <p className="page-lead">
-              21 materi SQL lengkap dengan penjelasan singkat dan latihan.
-            </p>
-          </header>
-          <div className="panel segera">
-            <strong>Segera hadir</strong>
-            Materi sedang disiapkan. Sementara itu, coba <a href="#/playground">Playground</a>.
-          </div>
-        </>
+    case 'materi': {
+      if (!route.id) return <LessonIndex />;
+      const materi = cariMateri(route.id);
+      // key: pindah materi membuat halaman baru (editor, hasil, dan sorotan latihan mulai dari awal).
+      return materi ? (
+        <LessonPage key={materi.id} materi={materi} />
+      ) : (
+        <MateriTidakDitemukan id={route.id} />
       );
+    }
     case 'playground':
       return <Playground />;
     case 'tabel':

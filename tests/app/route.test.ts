@@ -12,6 +12,11 @@ describe('parseHash', () => {
     expect(parseHash('#/playground')).toEqual({ page: 'playground' });
   });
 
+  it('mengenali halaman satu materi', () => {
+    expect(parseHash('#/materi/select')).toEqual({ page: 'materi', id: 'select' });
+    expect(parseHash('#/materi/')).toEqual({ page: 'materi' });
+  });
+
   it('mengenali penjelajah tabel, dengan atau tanpa nama tabel', () => {
     expect(parseHash('#/tabel')).toEqual({ page: 'tabel' });
     expect(parseHash('#/tabel/produk')).toEqual({ page: 'tabel', tabel: 'produk' });

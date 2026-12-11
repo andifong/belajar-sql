@@ -1,0 +1,393 @@
+/* ===== Daftar materi (#/materi) ===== */
+.daftar-materi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
+
+.kartu-materi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.kartu-materi:hover {
+  border-color: var(--accent);
+}
+
+.kartu-materi-nomor {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kartu-materi-isi {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kartu-materi-judul {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.kartu-materi-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.level {
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.level-menengah {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.level-lanjutan {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.daftar-materi-catatan {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ===== Halaman materi ===== */
+.materi {
+  max-width: 880px;
+  min-width: 0;
+}
+
+.materi code {
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.materi-kembali {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.materi-kembali:hover {
+  text-decoration: underline;
+}
+
+/* Judul difokuskan saat halaman dibuka; jangan tertutup header yang menempel di atas. */
+.materi h1,
+.latihan h3 {
+  scroll-margin-top: 80px;
+}
+
+.materi h1:focus {
+  outline: none;
+}
+
+.materi-bagian {
+  margin-top: 28px;
+}
+
+.materi-bagian h2 {
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.materi-apa-itu {
+  margin: 0;
+  font-size: 16px;
+}
+
+.materi-daftar {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+/* Jebakan dan Tips berdampingan di layar lebar. */
+.materi-kotak-dua {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.materi-kotak-dua .materi-bagian {
+  margin-top: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warna);
+  background: var(--warna-bg);
+}
+
+.materi-jebakan {
+  --warna: var(--warn);
+  --warna-bg: var(--warn-bg);
+}
+
+.materi-tips {
+  --warna: var(--info);
+  --warna-bg: var(--info-bg);
+}
+
+.materi-kotak-dua h2 {
+  font-size: 17px;
+  color: var(--warna);
+}
+
+.materi-kotak-dua code {
+  background: var(--surface);
+}
+
+@media (min-width: 760px) {
+  .materi-kotak-dua {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===== Contoh ===== */
+.materi-contoh {
+  display: grid;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.contoh {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.contoh h3 {
+  font-size: 16px;
+}
+
+.contoh p {
+  margin: 0;
+}
+
+/* Baris tombol di bawah editor (contoh dan latihan). */
+.materi-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.materi-aksi-catatan {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ===== Latihan ===== */
+.materi-latihan-intro {
+  margin: 0;
+}
+
+.materi-latihan-intro a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.materi-latihan {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.latihan {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.latihan-selesai {
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+}
+
+/* Latihan yang disarankan berikutnya: bingkai aksen tebal. */
+.latihan-disorot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.latihan-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.latihan-kepala h3 {
+  font-size: 17px;
+}
+
+.latihan-lencana {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.latihan-lencana.berikutnya {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.latihan-soal {
+  margin: 0;
+  font-size: 15px;
+}
+
+.latihan-dinilai {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Panel editor di dalam kartu latihan tidak perlu bayangan ganda. */
+.latihan .panel {
+  box-shadow: none;
+}
+
+.latihan-keluaran {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.latihan-benar-ikon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ===== Navigasi antarmateri ===== */
+.materi-navigasi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.materi-navigasi-tautan {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.materi-navigasi-tautan:hover {
+  border-color: var(--accent);
+}
+
+.materi-navigasi-tautan.berikutnya {
+  text-align: right;
+}
+
+.materi-navigasi-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ===== Materi tidak ditemukan ===== */
+.materi-tidak-ada {
+  padding: 20px;
+}
+
+.materi-tidak-ada p {
+  margin: 0 0 10px;
+}
+
+.materi-tidak-ada a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Catatan biasa di bawah hasil Jalankan (mis. tabel target sudah terhapus). */
+.latihan-catatan {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.struktur-tambahan {
+  margin: 0;
+  padding: 10px 14px 10px 32px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.materi-semua-selesai {
+  margin-top: 18px;
+}
+
+.materi-semua-selesai a {
+  color: var(--accent);
+  font-weight: 600;
+}

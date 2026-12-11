@@ -74,7 +74,8 @@ export function ResultTable({ result, konteks, onPerbaiki, judul = 'Hasil', info
   );
 }
 
-function Value({ value }: { value: SqlValue }) {
+/** Satu nilai sel; NULL dan data biner ditandai. Dipakai juga oleh DiffView. */
+export function Value({ value }: { value: SqlValue }) {
   if (value === null) return <span className="nilai-null">NULL</span>;
   if (value instanceof Uint8Array) return <span className="nilai-null">[data biner]</span>;
   return <>{String(value)}</>;
