@@ -15,3 +15,6 @@ Progres disimpan di browser (`localStorage`, kunci `belajar-sql:v1`). Pakai jend
 | P9  | Tutup browser, lalu buka lagi                                                   | Progres masih ada                                                                                                  |
 | P10 | Jawab beberapa latihan, lalu buka Dashboard                                     | Persentase total, persentase per level, jumlah materi selesai, dan hitungan tiap materi ikut naik                  |
 | P11 | Buka Dashboard di HP                                                            | Kartu level tersusun satu kolom, tanpa geser ke samping                                                            |
+| P12 | Jalankan satu query di playground untuk pertama kali                            | Muncul "Lencana baru: Penjelajah" di kanan bawah, hilang sendiri setelah sekitar 8 detik                           |
+| P13 | Refresh, lalu jalankan query lagi                                               | Pemberitahuan tidak muncul lagi; di Dashboard lencananya berwarna dan bertuliskan Didapat                          |
+| P14 | Jawab 5 latihan tanpa membuka petunjuk                                          | Muncul "Lencana baru: Tanpa Petunjuk" pada jawaban benar kelima                                                    |

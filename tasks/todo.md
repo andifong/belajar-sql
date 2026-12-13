@@ -192,7 +192,7 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 **Ukuran:** M
 **Catatan:** `Dashboard.tsx` menggantikan `Beranda.tsx` (dihapus). Satu kartu per level (`LessonList.tsx`) dengan `BilahProgres` dan daftar materinya. `hitungProgres` kini minimal 1% begitu ada satu soal benar, dan 100% hanya bila semuanya benar. `TandaStatus` punya `tampilkanBelum` (lingkaran kosong) yang hanya dipakai di dashboard. **Untuk T13:** lencana bisa ditaruh di antara kartu level dan `HapusProgres`.
 
-### T13: Lencana
+### T13: Lencana ✅ (selesai 2026-12-13)
 **Deskripsi:** Aturan lencana sebagai data:
 - satu lencana per level selesai
 - JOIN Pertama
@@ -201,15 +201,16 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 
 Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul notifikasi kecil saat lencana baru didapat.
 **Kriteria:**
-- [ ] Setiap aturan diuji dengan data progres palsu
-- [ ] Notifikasi muncul satu kali per lencana
+- [x] Setiap aturan diuji dengan data progres palsu
+- [x] Notifikasi muncul satu kali per lencana
 **Verifikasi:** standar
 **Dependensi:** T12
 **File:** `src/lib/progress/badges.ts`, `tests/lib/badges.test.ts`, `src/features/dashboard/Badges.tsx`
 **Ukuran:** S
+**Catatan:** Enam lencana di `LENCANA` (`badges.ts`); tiap aturan mengembalikan `{ kini, target }`. Lencana tidak disimpan. JOIN Pertama = satu soal benar di INNER JOIN atau LEFT JOIN. Tanpa Petunjuk dihitung dari petunjuk yang dibuka **sebelum** soal pertama kali benar. Pemberitahuan (`NotifikasiLencana.tsx`, dipasang di `App.tsx`) membandingkan lencana sebelum dan sesudah progres berubah, jadi tidak muncul lagi setelah refresh; setelah Hapus progres, lencana yang didapat lagi akan diumumkan lagi.
 
 ### ✅ Checkpoint 3
-- [ ] Mengerjakan materi "SELECT" memperbarui dashboard, dan tetap tersimpan setelah refresh
+- [x] Mengerjakan materi "SELECT" memperbarui dashboard, dan tetap tersimpan setelah refresh
 - [ ] Ditinjau bersama pengguna
 
 ---

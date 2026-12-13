@@ -95,6 +95,20 @@ const BENTUK = {
       <path d="M20 20l-4-4" />
     </>
   ),
+  // Medali dengan pita: lencana.
+  medali: (
+    <>
+      <circle cx="12" cy="9" r="6" />
+      <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
+    </>
+  ),
+  // Dua lingkaran beririsan: JOIN.
+  gabung: (
+    <>
+      <circle cx="9" cy="12" r="6.5" />
+      <circle cx="15" cy="12" r="6.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NamaIkon = keyof typeof BENTUK;

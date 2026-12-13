@@ -5,6 +5,7 @@ import { LessonPage, MateriTidakDitemukan } from '../features/lessons/LessonPage
 import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
 import { Dashboard } from '../features/dashboard/Dashboard';
+import { NotifikasiLencana } from '../features/dashboard/NotifikasiLencana';
 import { useTersimpan } from '../features/dashboard/progres';
 import { Ikon } from './Ikon';
 import { Sidebar } from './Sidebar';
@@ -155,6 +156,7 @@ export function App() {
           <Page route={route} />
         </main>
       </div>
+      <NotifikasiLencana />
     </div>
   );
 }

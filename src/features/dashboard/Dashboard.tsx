@@ -2,6 +2,7 @@ import { Ikon } from '../../app/Ikon';
 import { MATERI, nomorMateri, type Level } from '../../content';
 import { hitungProgres, materiLanjutan } from '../../lib/progress/derive';
 import { LABEL_LEVEL } from '../lessons/LessonIndex';
+import { Badges } from './Badges';
 import { BilahProgres } from './BilahProgres';
 import { HapusProgres } from './HapusProgres';
 import { LessonList } from './LessonList';
@@ -57,6 +58,7 @@ export function Dashboard() {
         ))}
       </div>
 
+      <Badges data={data} />
       <HapusProgres />
     </div>
   );

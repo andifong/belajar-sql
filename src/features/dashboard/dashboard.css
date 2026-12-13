@@ -167,3 +167,117 @@
   width: 16px;
   font-size: 16px;
 }
+
+/* ===== Lencana ===== */
+.lencana {
+  margin-top: 16px;
+}
+
+.lencana-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 16px 16px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lencana-kepala h2 {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.lencana ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px 16px;
+}
+
+.lencana li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.lencana-ikon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 18px;
+}
+
+.lencana li:not(.didapat) .lencana-ikon {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.lencana-nama,
+.lencana-syarat,
+.lencana-status {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lencana-nama {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lencana li:not(.didapat) .lencana-nama,
+.lencana-syarat,
+.lencana-status {
+  color: var(--muted);
+}
+
+.lencana li.didapat .lencana-status {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* ===== Pemberitahuan lencana baru ===== */
+/* Di atas tombol Cheatsheet yang melayang di kanan bawah. */
+.notifikasi-lencana {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  z-index: 25;
+  max-width: calc(100vw - 32px);
+}
+
+.notifikasi-lencana-isi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+  font-size: 14px;
+  animation: muncul 0.2s ease-out;
+}
+
+.notifikasi-lencana ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notifikasi-lencana li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
