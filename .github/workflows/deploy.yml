@@ -1,0 +1,48 @@
+name: Tes dan terbitkan
+
+on:
+  push:
+    branches: [main]
+  # Bisa juga dijalankan manual dari tab Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Push berurutan tidak saling menimpa; penerbitan yang sedang berjalan dibiarkan selesai.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bangun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # Sudah termasuk pemeriksaan tipe (tsc).
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # Hanya berjalan bila semua pemeriksaan di atas lulus.
+  terbitkan:
+    needs: bangun
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
