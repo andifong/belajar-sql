@@ -1,10 +1,6 @@
 /* ===== Cheatsheet: tombol melayang, laci bawah (HP), panel samping (laptop ≥ 960px) ===== */
 :root {
   --lebar-cheatsheet: 400px;
-  /* Tinggi header aplikasi di laptop (satu baris), dihitung dari theme.css: padding .app-header-inner
-     10px + 10px, .brand-mark 34px, border-bottom .app-header 1px. Ubah nilai ini bila salah satunya
-     diubah, supaya panel samping tetap mulai tepat di bawah header. */
-  --tinggi-header: 55px;
 }
 
 /* Tombol pembuka: melayang di pojok kanan bawah supaya terjangkau dari mana saja di halaman. */
@@ -277,7 +273,7 @@
 
   /* Isi halaman bergeser supaya tidak tertutup panel. */
   .app-main:has(.cheatsheet) {
-    padding-right: calc(var(--lebar-cheatsheet) + 16px);
+    --geser: var(--lebar-cheatsheet);
   }
 }
 

@@ -60,13 +60,17 @@ describe('App', () => {
     window.location.hash = '#/materi';
     render(<App />);
     expect(screen.queryByText('Segera hadir')).toBeNull();
-    const tautan = screen.getByRole('link', { name: /SELECT/ });
+    // Sidebar juga punya tautan ke setiap materi; yang dicek di sini kartu di isi halaman.
+    const tautan = within(screen.getByRole('main')).getByRole('link', { name: /SELECT/ });
     expect(tautan).toHaveAttribute('href', '#/materi/select');
 
     goTo('#/materi/select');
     expect(screen.getByRole('heading', { level: 1, name: 'SELECT' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
-    expect(within(nav).getByRole('link', { name: 'Materi' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Materi' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('id materi yang tidak dikenal menampilkan pesan ramah dan tautan ke daftar', () => {
@@ -74,6 +78,9 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Materi tidak ditemukan');
     expect(screen.getByText('tidak-ada', { selector: 'code' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /daftar materi/i })).toHaveAttribute('href', '#/materi');
+    expect(screen.getByRole('link', { name: /daftar materi/i })).toHaveAttribute(
+      'href',
+      '#/materi',
+    );
   });
 });

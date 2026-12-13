@@ -93,7 +93,7 @@
   min-width: 0; /* supaya tabel lebar tidak mendorong halaman */
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .playground-grid {
     grid-template-columns: 280px minmax(0, 1fr);
     align-items: start;
@@ -101,7 +101,19 @@
 
   .playground-samping {
     position: sticky;
-    top: 76px;
+    top: calc(var(--tinggi-header) + 20px);
+  }
+}
+
+/* Cheatsheet terbuka di layar yang tidak terlalu lebar: satu kolom, editor di atas daftar tabel. */
+@media (max-width: 1599px) {
+  .app-main:has(.cheatsheet) .playground-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-main:has(.cheatsheet) .playground-samping {
+    position: static;
+    order: 1;
   }
 }
 
@@ -187,7 +199,7 @@
 }
 
 /* Layar lebar: daftar vertikal di kolom samping. */
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .petunjuk-tabel-daftar {
     display: block;
     padding: 6px;

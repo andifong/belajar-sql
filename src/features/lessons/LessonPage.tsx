@@ -5,6 +5,7 @@ import { createDb } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
 import { bacaSkema, type Skema } from '../../lib/db/schema';
 import { Ajakan, Ikon } from '../../app/Ikon';
+import { BarBagian } from './BarBagian';
 import { ContohQuery } from './ContohQuery';
 import { Exercise } from './Exercise';
 import { LABEL_LEVEL } from './LessonIndex';
@@ -74,6 +75,19 @@ export function LessonPage({ materi, loadEngine = loadBrowserEngine }: Props) {
           {materi.title}
         </h1>
       </header>
+
+      <BarBagian
+        bagian={[
+          { id: 'materi-apa-itu', label: 'Penjelasan' },
+          { id: 'materi-contoh', label: 'Contoh' },
+          { id: 'materi-jebakan', label: 'Jebakan & tips' },
+          {
+            id: 'materi-latihan',
+            label: 'Latihan',
+            info: `${selesai.size}/${materi.latihan.length}`,
+          },
+        ]}
+      />
 
       {loadError && (
         <div role="alert" className="hasil-error">

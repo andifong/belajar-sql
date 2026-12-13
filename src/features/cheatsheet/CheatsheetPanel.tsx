@@ -1,36 +1,11 @@
-import {
-  useDeferredValue,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-} from 'react';
+import { useDeferredValue, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { CHEATSHEET, dokumenTopik, type TopikCheatsheet } from '../../content/cheatsheet';
 import { cari } from '../../lib/search';
 import { Ikon } from '../../app/Ikon';
 import { TeksKode } from '../../app/TeksKode';
+import { useLayarLaptop } from '../../app/useLayarLaptop';
 import { useEditorAktif, type EditorTerdaftar } from '../editor/editorAktif';
 import './cheatsheet.css';
-
-/** Lebar layar mulai dari mana cheatsheet tampil sebagai panel samping (bukan laci bawah). */
-const MEDIA_LAPTOP = '(min-width: 960px)';
-
-function langgananMedia(p: () => void) {
-  const mq = window.matchMedia?.(MEDIA_LAPTOP);
-  mq?.addEventListener('change', p);
-  return () => mq?.removeEventListener('change', p);
-}
-
-/** True di laptop (panel samping), false di HP (laci bawah). Tanpa matchMedia dianggap laptop. */
-function useLayarLaptop(): boolean {
-  return useSyncExternalStore(
-    langgananMedia,
-    () => window.matchMedia?.(MEDIA_LAPTOP).matches ?? true,
-    () => true,
-  );
-}
 
 const SELEKTOR_FOKUS =
   'a[href], button:not([disabled]), input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])';

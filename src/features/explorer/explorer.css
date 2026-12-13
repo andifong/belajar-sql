@@ -11,7 +11,7 @@
   min-width: 0; /* supaya tabel lebar tidak mendorong halaman */
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .penjelajah-grid {
     grid-template-columns: 280px minmax(0, 1fr);
     align-items: start;
@@ -19,7 +19,7 @@
 
   .penjelajah-daftar {
     position: sticky;
-    top: 76px;
+    top: calc(var(--tinggi-header) + 20px);
   }
 }
 
@@ -91,7 +91,7 @@
 }
 
 /* Layar lebar: daftar vertikal di kolom samping, dengan keterangan singkat. */
-@media (min-width: 960px) {
+@media (min-width: 1160px) {
   .penjelajah-daftar ul {
     display: block;
     padding: 6px;

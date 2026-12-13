@@ -244,6 +244,7 @@ Lencana ditampilkan di dashboard (yang terkunci tampil abu-abu), dan muncul noti
 **Verifikasi:** standar + cek di browser pada 360px dan 1280px, terang dan gelap
 **Dependensi:** T12, T14, T15
 **File:** `src/app/Layout.tsx`, `src/app/theme.css`, `src/features/editor/MobileToolbar.tsx`
+**Catatan (dikerjakan lebih dulu, 2026-12-13, atas permintaan pengguna):** kerangka baru di `App.tsx`, `Sidebar.tsx`, dan `kerangka.css`. Laptop: sidebar bisa dikecilkan (Ctrl+B, pilihan disimpan di `belajar-sql:sidebar`, terpisah dari data progres) dengan daftar materi per level dan pencarian. **HP: laci dari kiri, menggantikan rencana navigasi bawah.** Halaman materi punya `BarBagian` (lompat bagian + jumlah latihan selesai). `Beranda.tsx` adalah halaman awal sementara sampai T12. **Sisa T16:** toolbar cepat editor di HP dan pengecekan di HP sungguhan. Uji manual di `docs/uji-manual-navigasi.md`.
 **Ukuran:** M
 
 ### ✅ Checkpoint 4

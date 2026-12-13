@@ -32,9 +32,7 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: var(--radius-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -59,11 +57,7 @@
   font-size: 13px;
 }
 
-.level {
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+.level-dasar {
   background: var(--success-bg);
   color: var(--success);
 }
@@ -78,6 +72,38 @@
   color: var(--warn);
 }
 
+.kartu-materi-panah {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+
+.kartu-materi:hover .kartu-materi-panah {
+  transform: translateX(3px);
+  color: var(--accent);
+}
+
+.kelompok-materi + .kelompok-materi {
+  margin-top: 32px;
+}
+
+.kelompok-materi-kepala {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.kelompok-materi-kepala h2 {
+  color: var(--text);
+  font-size: 18px;
+}
+
 .daftar-materi-catatan {
   margin: 16px 0 0;
   color: var(--muted);
@@ -87,6 +113,7 @@
 /* ===== Halaman materi ===== */
 .materi {
   max-width: 880px;
+  margin-inline: auto;
   min-width: 0;
 }
 
@@ -114,12 +141,78 @@
 
 /* Judul difokuskan saat halaman dibuka; jangan tertutup header yang menempel di atas. */
 .materi h1,
+.materi h2,
 .latihan h3 {
-  scroll-margin-top: 80px;
+  scroll-margin-top: calc(var(--tinggi-header) + 72px);
 }
 
-.materi h1:focus {
+.materi h1:focus,
+.materi h2:focus {
   outline: none;
+}
+
+/* Di laptop, jejak lokasi di bar atas sudah menunjukkan jalan kembali. */
+@media (min-width: 960px) {
+  .materi-kembali {
+    display: none;
+  }
+}
+
+/* Bar bagian: menempel di bawah bar atas selama membaca. */
+.bar-bagian {
+  position: sticky;
+  top: var(--tinggi-header);
+  z-index: 9;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.bar-bagian button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.bar-bagian button:hover {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.bar-bagian button:focus-visible {
+  outline-offset: -2px;
+}
+
+.bar-bagian button[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* HP: keempat bagian muat di lebar 360px. */
+@media (max-width: 599px) {
+  .bar-bagian {
+    gap: 2px;
+  }
+
+  .bar-bagian button {
+    gap: 4px;
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+
+.bar-bagian-info {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .materi-bagian {

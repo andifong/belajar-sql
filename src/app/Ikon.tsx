@@ -23,7 +23,10 @@ const BENTUK = {
     <>
       <path d="M9 18h6M10 21h4" />
       <path d="M12 6a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z" />
-      <path className="ikon-sinar" d="M12 1.5v1.5M4.2 4.7l1.1 1.1M19.8 4.7l-1.1 1.1M1.5 11H3M21 11h1.5" />
+      <path
+        className="ikon-sinar"
+        d="M12 1.5v1.5M4.2 4.7l1.1 1.1M19.8 4.7l-1.1 1.1M1.5 11H3M21 11h1.5"
+      />
     </>
   ),
   // Kursor yang mengeklik: ajakan klik.
@@ -63,6 +66,33 @@ const BENTUK = {
     <>
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       <path d="M9 12l2 2 4-4" />
+    </>
+  ),
+  // Rumah: dashboard.
+  rumah: <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />,
+  // Buku terbuka: materi.
+  buku: (
+    <>
+      <path d="M12 6.5C10 5 7 4.5 2.5 4.5v14c4.5 0 7.5.5 9.5 2 2-1.5 5-2 9.5-2v-14c-4.5 0-7.5.5-9.5 2z" />
+      <path d="M12 6.5v14" />
+    </>
+  ),
+  // Jendela dengan kolom kiri: buka/kecilkan sidebar.
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16" />
+    </>
+  ),
+  // Tiga garis: buka menu di HP.
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  // Panah kecil ke kanan (diputar ke bawah saat bagiannya terbuka).
+  panah: <path d="M9 6l6 6-6 6" />,
+  // Kaca pembesar.
+  cari: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

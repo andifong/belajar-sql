@@ -1,4 +1,5 @@
-import { MATERI, type Level } from '../../content';
+import { Ikon } from '../../app/Ikon';
+import { MATERI, nomorMateri, type Level } from '../../content';
 import './lessons.css';
 
 export const LABEL_LEVEL: Record<Level, string> = {
@@ -22,22 +23,35 @@ export function LessonIndex() {
           nomor urutnya, atau buka materi mana saja.
         </p>
       </header>
-      <ol className="daftar-materi">
-        {MATERI.map((m, i) => (
-          <li key={m.id}>
-            <a className="kartu-materi" href={`#/materi/${m.id}`}>
-              <span className="kartu-materi-nomor">{i + 1}</span>
-              <span className="kartu-materi-isi">
-                <span className="kartu-materi-judul">{m.title}</span>
-                <span className="kartu-materi-meta">
-                  <span className={`level level-${m.level}`}>{LABEL_LEVEL[m.level]}</span>
-                  {m.latihan.length} latihan
-                </span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      {(Object.keys(LABEL_LEVEL) as Level[]).map((level) => {
+        const daftar = MATERI.filter((m) => m.level === level);
+        if (daftar.length === 0) return null;
+        return (
+          <section key={level} className="kelompok-materi" aria-labelledby={`kelompok-${level}`}>
+            <div className="kelompok-materi-kepala">
+              <h2 id={`kelompok-${level}`}>{LABEL_LEVEL[level]}</h2>
+              <span>{daftar.length} materi</span>
+            </div>
+            <ol className="daftar-materi" start={nomorMateri(daftar[0].id)}>
+              {daftar.map((m) => (
+                <li key={m.id}>
+                  <a className="kartu-materi" href={`#/materi/${m.id}`}>
+                    <span className={`kartu-materi-nomor level-${level}`}>{nomorMateri(m.id)}</span>
+                    <span className="kartu-materi-isi">
+                      <span className="kartu-materi-judul">{m.title}</span>
+                      <span className="kartu-materi-meta">
+                        <span className="sr-only">{LABEL_LEVEL[level]}</span>
+                        {m.latihan.length} latihan
+                      </span>
+                    </span>
+                    <Ikon nama="panah" className="kartu-materi-panah" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
       {MATERI.length < RENCANA_MATERI && (
         <p className="daftar-materi-catatan">
           {MATERI.length} dari {RENCANA_MATERI} materi sudah tersedia. Materi lainnya sedang
