@@ -176,7 +176,7 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 **Ukuran:** M
 **Catatan:** Format `Progres` di `store.ts`: `{ versi: 1, dibuka: string[], soal: { [id]: { petunjuk: 0–3, benar?: { petunjuk: 0–3 } } }, playground }`. `dibuka` urut dari yang paling lama (ujungnya = materi terakhir, jadi tidak ada field terpisah). `benar.petunjuk` dicatat saat soal **pertama kali** benar dan tidak berubah: 3 = dibantu, 0 = tanpa petunjuk (**untuk T13:** lencana "Tanpa Petunjuk"). Data rusak dibersihkan per butir; versi lain → kosong. Turunan di `derive.ts`: `statusMateri`, `hitungProgres` (persen dibulatkan ke bawah; terima semua materi atau satu level), `materiLanjutan`, `soalDibantu`, `adaProgres`. Aplikasi memakai satu penyimpanan `progres` + `useProgres()` di `src/features/dashboard/progres.ts`; perubahan dari tab lain diikuti lewat event `storage`; tes mengosongkannya di `tests/setup.ts`. Tanpa `localStorage` muncul peringatan di atas halaman. Playground dicatat saat query dijalankan. Petunjuk dari kunjungan sebelumnya **tersembunyi dulu** (mengubah perilaku T10 yang langsung membentangkannya, supaya jawaban tidak bocor saat mengulang). **Untuk T12:** `HapusProgres.tsx`, `TandaStatus.tsx`, dan tombol Lanjutkan belajar sudah dipakai di `Beranda.tsx`; tinggal dipindah ke Dashboard dan ditambah persentase per level. Uji manual di `docs/uji-manual-progres.md`.
 
-### T12: Dashboard
+### T12: Dashboard ✅ (selesai 2026-12-13)
 **Deskripsi:** Halaman utama berisi:
 - % total dan % per level (bilah progres)
 - "X dari 21 materi selesai" (dihitung dari jumlah materi yang ada di registri)
@@ -184,12 +184,13 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 - tombol "Lanjutkan belajar"
 - tombol Hapus progres (dengan konfirmasi)
 **Kriteria:**
-- [ ] Angka dan status cocok dengan progres yang disimpan (tes komponen dengan data palsu)
-- [ ] "Lanjutkan belajar" membuka materi terakhir yang sedang dikerjakan, atau materi pertama yang belum selesai
+- [x] Angka dan status cocok dengan progres yang disimpan (tes komponen dengan data palsu)
+- [x] "Lanjutkan belajar" membuka materi terakhir yang sedang dikerjakan, atau materi pertama yang belum selesai
 **Verifikasi:** standar + cek manual
 **Dependensi:** T11
 **File:** `src/features/dashboard/Dashboard.tsx`, `src/features/dashboard/LessonList.tsx`, `tests/features/dashboard.test.tsx`
 **Ukuran:** M
+**Catatan:** `Dashboard.tsx` menggantikan `Beranda.tsx` (dihapus). Satu kartu per level (`LessonList.tsx`) dengan `BilahProgres` dan daftar materinya. `hitungProgres` kini minimal 1% begitu ada satu soal benar, dan 100% hanya bila semuanya benar. `TandaStatus` punya `tampilkanBelum` (lingkaran kosong) yang hanya dipakai di dashboard. **Untuk T13:** lencana bisa ditaruh di antara kartu level dan `HapusProgres`.
 
 ### T13: Lencana
 **Deskripsi:** Aturan lencana sebagai data:

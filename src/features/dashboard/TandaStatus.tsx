@@ -7,9 +7,15 @@ const LABEL: Record<StatusMateri, string> = {
   selesai: 'Selesai',
 };
 
-/** Tanda kecil status materi. "Belum mulai" tidak diberi tanda supaya daftar tetap tenang. */
-export function TandaStatus({ status }: { status: StatusMateri }) {
-  if (status === 'belum') return null;
+/** Tanda kecil status materi. "Belum mulai" hanya diberi tanda bila diminta (dashboard). */
+export function TandaStatus({
+  status,
+  tampilkanBelum = false,
+}: {
+  status: StatusMateri;
+  tampilkanBelum?: boolean;
+}) {
+  if (status === 'belum' && !tampilkanBelum) return null;
   return (
     <span className={`tanda-status ${status}`} title={LABEL[status]}>
       {status === 'selesai' && <Ikon nama="centang" />}

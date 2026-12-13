@@ -4,8 +4,8 @@ import { LABEL_LEVEL, LessonIndex } from '../features/lessons/LessonIndex';
 import { LessonPage, MateriTidakDitemukan } from '../features/lessons/LessonPage';
 import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
+import { Dashboard } from '../features/dashboard/Dashboard';
 import { useTersimpan } from '../features/dashboard/progres';
-import { Beranda } from './Beranda';
 import { Ikon } from './Ikon';
 import { Sidebar } from './Sidebar';
 import { useLayarLaptop } from './useLayarLaptop';
@@ -200,7 +200,7 @@ function JejakLokasi({ route }: { route: Route }) {
 function Page({ route }: { route: Route }) {
   switch (route.page) {
     case 'dashboard':
-      return <Beranda />;
+      return <Dashboard />;
     case 'materi': {
       if (!route.id) return <LessonIndex />;
       const materi = cariMateri(route.id);

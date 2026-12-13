@@ -25,14 +25,14 @@ export function statusMateri(materi: MateriProgres, progres: Progres): StatusMat
   return benar > 0 || progres.dibuka.includes(materi.id) ? 'sedang' : 'belum';
 }
 
-/** Progres sekumpulan materi (semua, atau satu level). Persen dibulatkan ke bawah. */
+/** Progres sekumpulan materi (semua, atau satu level). Persen dibulatkan ke bawah, tetapi minimal 1 begitu ada yang benar. */
 export function hitungProgres(daftar: readonly MateriProgres[], progres: Progres) {
   const benar = daftar.reduce((n, m) => n + jumlahBenar(m, progres), 0);
   const total = daftar.reduce((n, m) => n + m.latihan.length, 0);
   return {
     benar,
     total,
-    persen: total === 0 ? 0 : Math.floor((benar * 100) / total),
+    persen: benar === 0 ? 0 : Math.max(1, Math.floor((benar * 100) / total)),
     materiSelesai: daftar.filter((m) => statusMateri(m, progres) === 'selesai').length,
   };
 }

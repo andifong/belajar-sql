@@ -13,3 +13,5 @@ Progres disimpan di browser (`localStorage`, kunci `belajar-sql:v1`). Pakai jend
 | P7  | Blokir penyimpanan situs di pengaturan browser, lalu muat ulang                 | Aplikasi tetap bisa dipakai; muncul peringatan bahwa progres tidak bisa disimpan                                   |
 | P8  | Buka aplikasi di dua tab, jawab soal di salah satunya                           | Sidebar di tab lain ikut berubah                                                                                   |
 | P9  | Tutup browser, lalu buka lagi                                                   | Progres masih ada                                                                                                  |
+| P10 | Jawab beberapa latihan, lalu buka Dashboard                                     | Persentase total, persentase per level, jumlah materi selesai, dan hitungan tiap materi ikut naik                  |
+| P11 | Buka Dashboard di HP                                                            | Kartu level tersusun satu kolom, tanpa geser ke samping                                                            |

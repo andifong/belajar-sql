@@ -232,6 +232,9 @@ describe('turunan', () => {
     const banyak = materi('z', 300);
     const data = isi((p) => banyak.latihan.slice(1).forEach((l) => p.tandaiBenar(l.id)));
     expect(hitungProgres([banyak], data).persen).toBe(99);
+    // Satu soal dari 300 sudah terlihat sebagai kemajuan, bukan 0%.
+    const satu = isi((p) => p.tandaiBenar('z-1'));
+    expect(hitungProgres([banyak], satu).persen).toBe(1);
   });
 
   it('materiLanjutan: yang terakhir dibuka dan belum selesai, lalu yang pertama belum selesai', () => {
