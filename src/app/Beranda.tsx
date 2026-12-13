@@ -1,4 +1,7 @@
 import { MATERI } from '../content';
+import { HapusProgres } from '../features/dashboard/HapusProgres';
+import { useProgres } from '../features/dashboard/progres';
+import { hitungProgres, materiLanjutan } from '../lib/progress/derive';
 import { Ikon, type NamaIkon } from './Ikon';
 
 const PINTASAN: { href: string; ikon: NamaIkon; judul: string; isi: string }[] = [
@@ -24,24 +27,28 @@ const PINTASAN: { href: string; ikon: NamaIkon; judul: string; isi: string }[] =
 
 /** Halaman awal sementara: ajakan mulai dan pintasan. Ringkasan progres menyusul di T12. */
 export function Beranda() {
-  const pertama = MATERI[0];
-  const jumlahLatihan = MATERI.reduce((n, m) => n + m.latihan.length, 0);
+  const data = useProgres();
+  const { benar, total } = hitungProgres(MATERI, data);
+  const lanjutan = materiLanjutan(MATERI, data);
+  const baru = benar === 0 && data.dibuka.length === 0;
   return (
     <div className="beranda">
       <header className="page-head">
         <h1>Dashboard</h1>
         <p className="page-lead">
-          {MATERI.length} materi dan {jumlahLatihan} latihan SQL, dari dasar sampai lanjutan.
-          Semuanya berjalan langsung di browser.
+          {MATERI.length} materi dan {total} latihan SQL, dari dasar sampai lanjutan. Semuanya
+          berjalan langsung di browser.
         </p>
       </header>
-      <a className="beranda-mulai" href={`#/materi/${pertama.id}`}>
+      <a className="beranda-mulai" href={lanjutan ? `#/materi/${lanjutan.id}` : '#/materi'}>
         <span>
-          <span className="beranda-mulai-label">Mulai dari materi pertama</span>
-          <span className="beranda-mulai-judul">{pertama.title}</span>
+          <span className="beranda-mulai-label">
+            {baru ? 'Mulai dari materi pertama' : `${benar} dari ${total} latihan selesai`}
+          </span>
+          <span className="beranda-mulai-judul">{lanjutan?.title ?? 'Semua materi selesai'}</span>
         </span>
         <span className="beranda-mulai-tombol">
-          Mulai belajar
+          {baru ? 'Mulai belajar' : lanjutan ? 'Lanjutkan belajar' : 'Ulangi materi'}
           <Ikon nama="panah" />
         </span>
       </a>
@@ -58,7 +65,10 @@ export function Beranda() {
           </li>
         ))}
       </ul>
-      <p className="beranda-catatan">Ringkasan progres dan lencana segera hadir di halaman ini.</p>
+      <p className="beranda-catatan">
+        Ringkasan per level dan lencana segera hadir di halaman ini.
+      </p>
+      <HapusProgres />
     </div>
   );
 }

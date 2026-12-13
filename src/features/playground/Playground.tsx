@@ -8,6 +8,7 @@ import { SqlEditor, type SqlEditorHandle } from '../editor/SqlEditor';
 import { ResultTable } from '../results/ResultTable';
 import { TableHints } from './TableHints';
 import { Ajakan, Ikon } from '../../app/Ikon';
+import { progres } from '../dashboard/progres';
 import { Cheatsheet } from '../cheatsheet/CheatsheetPanel';
 import './playground.css';
 
@@ -63,6 +64,7 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
   function jalankan() {
     const db = dbRef.current;
     if (!db) return;
+    progres.tandaiPlayground();
     setInfo(null);
     const hasil = runQuery(db, sqlRef.current);
     setResult(hasil);

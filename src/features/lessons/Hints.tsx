@@ -27,8 +27,13 @@ const TINGKAT = [1, 2, 3] as const;
  * disembunyikan lagi tanpa mengurangi tingkatnya.
  */
 export function Hints({ idDasar, petunjuk, kunci, dibuka, onBuka, onSalin }: Props) {
-  /** Tingkat yang sudah dibuka tapi sedang disembunyikan pengguna. */
-  const [tersembunyi, setTersembunyi] = useState<ReadonlySet<number>>(() => new Set());
+  /**
+   * Tingkat yang sudah dibuka tapi sedang disembunyikan. Yang dibuka di kunjungan sebelumnya mulai
+   * tersembunyi, supaya jawaban tidak langsung terlihat saat mengulang latihan.
+   */
+  const [tersembunyi, setTersembunyi] = useState<ReadonlySet<number>>(
+    () => new Set(TINGKAT.filter((t) => t <= dibuka)),
+  );
   const [konfirmasi, setKonfirmasi] = useState(false);
   /** Id elemen yang difokuskan setelah render berikutnya (isi yang baru terbuka, dsb.). */
   const fokusBerikutnya = useRef<string | null>(null);

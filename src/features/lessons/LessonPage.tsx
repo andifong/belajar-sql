@@ -4,12 +4,15 @@ import { materiTetangga, nomorMateri, type Lesson } from '../../content';
 import { createDb } from '../../lib/db';
 import { loadEngine as loadBrowserEngine } from '../../lib/db/engine';
 import { bacaSkema, type Skema } from '../../lib/db/schema';
+import { soalDibantu, soalSelesai } from '../../lib/progress/derive';
+import { progresSoal } from '../../lib/progress/store';
 import { Ajakan, Ikon } from '../../app/Ikon';
 import { BarBagian } from './BarBagian';
 import { ContohQuery } from './ContohQuery';
 import { Exercise } from './Exercise';
 import { LABEL_LEVEL } from './LessonIndex';
 import { TeksKode } from '../../app/TeksKode';
+import { progres, useProgres } from '../dashboard/progres';
 import { Cheatsheet } from '../cheatsheet/CheatsheetPanel';
 import './lessons.css';
 
@@ -26,18 +29,23 @@ export function LessonPage({ materi, loadEngine = loadBrowserEngine }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   /** Id latihan yang disarankan berikutnya (setelah sebuah latihan dijawab benar). */
   const [sorot, setSorot] = useState<string | null>(null);
-  /** Id latihan yang sudah dijawab benar di halaman ini (T11 akan menyimpannya). */
-  const [selesai, setSelesai] = useState<ReadonlySet<string>>(() => new Set());
+  const data = useProgres();
+  /** Id latihan di materi ini yang sudah pernah dijawab benar. */
+  const selesai: ReadonlySet<string> = new Set(
+    materi.latihan.map((l) => l.id).filter((id) => soalSelesai(data, id)),
+  );
   const judulRef = useRef<HTMLHeadingElement>(null);
   const { sebelumnya, berikutnya } = materiTetangga(materi.id);
-  const semuaSelesai = materi.latihan.every((l) => selesai.has(l.id));
+  const semuaSelesai = selesai.size === materi.latihan.length;
 
-  /** Latihan ke-i benar: tandai selesai, lalu sorot latihan berikutnya yang belum selesai. */
+  /** Latihan ke-i benar: simpan, lalu sorot latihan berikutnya yang belum selesai. */
   function tandaiBenar(i: number) {
-    const baru = new Set(selesai).add(materi.latihan[i].id);
-    setSelesai(baru);
-    setSorot(latihanBerikutnya(materi, i, baru));
+    const id = materi.latihan[i].id;
+    progres.tandaiBenar(id);
+    setSorot(latihanBerikutnya(materi, i, new Set(selesai).add(id)));
   }
+
+  useEffect(() => progres.tandaiDibuka(materi.id), [materi.id]);
 
   useEffect(() => {
     let aktif = true;
@@ -151,6 +159,9 @@ export function LessonPage({ materi, loadEngine = loadBrowserEngine }: Props) {
               disorot={sorot === l.id}
               selesai={selesai.has(l.id)}
               semuaSelesai={semuaSelesai}
+              petunjukAwal={progresSoal(data, l.id)?.petunjuk}
+              dibantuAwal={soalDibantu(data, l.id)}
+              onPetunjukDibuka={(tingkat) => progres.tandaiPetunjuk(l.id, tingkat)}
               onBenar={() => tandaiBenar(i)}
             />
           ))}

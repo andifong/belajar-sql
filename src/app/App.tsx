@@ -4,6 +4,7 @@ import { LABEL_LEVEL, LessonIndex } from '../features/lessons/LessonIndex';
 import { LessonPage, MateriTidakDitemukan } from '../features/lessons/LessonPage';
 import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
+import { useTersimpan } from '../features/dashboard/progres';
 import { Beranda } from './Beranda';
 import { Ikon } from './Ikon';
 import { Sidebar } from './Sidebar';
@@ -38,6 +39,7 @@ function bukaTabel(nama: string) {
 export function App() {
   const route = useRoute();
   const laptop = useLayarLaptop();
+  const tersimpan = useTersimpan();
   const [ringkas, setRingkas] = useState(bacaRingkas);
   const [laciDiminta, setLaci] = useState(false);
   const laci = laciDiminta && !laptop;
@@ -144,6 +146,12 @@ export function App() {
           <JejakLokasi route={route} />
         </header>
         <main className="app-main" ref={mainRef} tabIndex={-1}>
+          {!tersimpan && (
+            <p className="peringatan-simpan">
+              Progres tidak bisa disimpan di browser ini, jadi akan hilang saat halaman ditutup.
+              Biasanya karena mode penyamaran atau penyimpanan situs diblokir.
+            </p>
+          )}
           <Page route={route} />
         </main>
       </div>

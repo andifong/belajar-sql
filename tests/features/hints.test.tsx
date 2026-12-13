@@ -138,7 +138,7 @@ describe('Hints', () => {
     expect(onSalin).toHaveBeenCalledWith('SELECT * FROM kategori;');
   });
 
-  it('dibuka dari luar (mis. progres tersimpan) langsung menampilkan semuanya', () => {
+  it('petunjuk dari kunjungan sebelumnya tersembunyi dulu, tetapi tidak terkunci', () => {
     render(
       <Hints
         idDasar="uji"
@@ -149,10 +149,13 @@ describe('Hints', () => {
         onSalin={() => {}}
       />,
     );
-    expect(screen.getByText(/Ambil dari tabel/)).toBeVisible();
-    expect(screen.getByText('SELECT * FROM kategori;')).toBeVisible();
+    expect(screen.getByText(/Ambil dari tabel/)).not.toBeVisible();
+    expect(screen.getByText('SELECT * FROM kategori;')).not.toBeVisible();
     // Tidak mencuri fokus saat pertama tampil.
     expect(document.body).toHaveFocus();
+    // Dibuka lagi langsung tampil, tanpa konfirmasi.
+    fireEvent.click(screen.getByRole('button', { name: 'Lihat jawaban' }));
+    expect(screen.getByText('SELECT * FROM kategori;')).toBeVisible();
   });
 });
 
@@ -254,7 +257,9 @@ describe('Exercise dengan petunjuk', () => {
     const onBenar = vi.fn();
     render(<Exercise latihan={latihan} nomor={1} SQL={SQL} petunjukAwal={3} onBenar={onBenar} />);
     const kotak = screen.getByRole('region', { name: /Latihan 1/ });
-    // Jawaban langsung tampil dari progres tersimpan.
+    // Jawaban dari kunjungan sebelumnya tersembunyi dulu, dan bisa dibuka lagi tanpa konfirmasi.
+    expect(within(kotak).getByText('SELECT * FROM kategori;')).not.toBeVisible();
+    fireEvent.click(within(kotak).getByRole('button', { name: 'Lihat jawaban' }));
     expect(within(kotak).getByText('SELECT * FROM kategori;')).toBeVisible();
     isiEditor(kotak, 'SELECT * FROM kategori;');
     fireEvent.click(within(kotak).getByRole('button', { name: 'Cek jawaban' }));

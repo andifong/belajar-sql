@@ -496,3 +496,78 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ===== Tanda status materi (sidebar dan daftar materi) ===== */
+.tanda-status {
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-grid;
+  place-items: center;
+}
+
+.sidebar-materi .tanda-status {
+  margin-left: auto;
+}
+
+.tanda-status.selesai {
+  color: var(--success);
+  font-size: 14px;
+}
+
+.tanda-status.sedang::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* ===== Penyimpanan progres ===== */
+.peringatan-simpan {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.hapus-progres-buka {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+.hapus-progres {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hapus-progres-teks {
+  margin: 0;
+  font-size: 14px;
+}
+
+p.hapus-progres-teks:last-child {
+  margin-top: 24px;
+}
+
+.hapus-progres-teks:focus {
+  outline: none;
+}
+
+.hapus-progres-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button.bahaya {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 600;
+}

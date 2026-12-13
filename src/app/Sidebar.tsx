@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MATERI, nomorMateri, type Lesson, type Level } from '../content';
 import { cari } from '../lib/search';
+import { hitungProgres, statusMateri } from '../lib/progress/derive';
+import { useProgres } from '../features/dashboard/progres';
+import { TandaStatus } from '../features/dashboard/TandaStatus';
 import { LABEL_LEVEL } from '../features/lessons/LessonIndex';
 import { Ikon, type NamaIkon } from './Ikon';
 import type { Route } from './route';
@@ -68,6 +71,7 @@ export function Sidebar({ id, route, ringkas, onNavigasi, onTutup }: Props) {
 }
 
 function DaftarMateri({ idAktif, onNavigasi }: { idAktif?: string; onNavigasi: () => void }) {
+  const data = useProgres();
   const levelAktif = MATERI.find((m) => m.id === idAktif)?.level;
   const [terbuka, setTerbuka] = useState<ReadonlySet<Level>>(
     () => new Set([levelAktif ?? 'dasar']),
@@ -113,6 +117,7 @@ function DaftarMateri({ idAktif, onNavigasi }: { idAktif?: string; onNavigasi: (
       >
         <span className="sidebar-materi-nomor">{nomorMateri(m.id)}</span>
         <span>{m.title}</span>
+        <TandaStatus status={statusMateri(m, data)} />
       </a>
     </li>
   );
@@ -157,7 +162,10 @@ function DaftarMateri({ idAktif, onNavigasi }: { idAktif?: string; onNavigasi: (
                 >
                   <Ikon nama="panah" />
                   <span>{LABEL_LEVEL[level]}</span>
-                  <span className="sidebar-level-jumlah">{daftar.length}</span>
+                  <span className="sidebar-level-jumlah">
+                    {hitungProgres(daftar, data).materiSelesai}/{daftar.length}
+                    <span className="sr-only"> materi selesai</span>
+                  </span>
                 </button>
                 <ul id={idDaftar} className="sidebar-daftar" hidden={!buka}>
                   {daftar.map(butir)}

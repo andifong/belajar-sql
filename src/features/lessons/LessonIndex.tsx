@@ -1,5 +1,8 @@
 import { Ikon } from '../../app/Ikon';
 import { MATERI, nomorMateri, type Level } from '../../content';
+import { jumlahBenar, statusMateri } from '../../lib/progress/derive';
+import { useProgres } from '../dashboard/progres';
+import { TandaStatus } from '../dashboard/TandaStatus';
 import './lessons.css';
 
 export const LABEL_LEVEL: Record<Level, string> = {
@@ -13,6 +16,7 @@ const RENCANA_MATERI = 21;
 
 /** Daftar materi dalam urutan belajar yang disarankan (halaman "#/materi"). */
 export function LessonIndex() {
+  const data = useProgres();
   return (
     <>
       <header className="page-head">
@@ -41,7 +45,10 @@ export function LessonIndex() {
                       <span className="kartu-materi-judul">{m.title}</span>
                       <span className="kartu-materi-meta">
                         <span className="sr-only">{LABEL_LEVEL[level]}</span>
-                        {m.latihan.length} latihan
+                        {statusMateri(m, data) === 'belum'
+                          ? `${m.latihan.length} latihan`
+                          : `${jumlahBenar(m, data)} dari ${m.latihan.length} latihan selesai`}
+                        <TandaStatus status={statusMateri(m, data)} />
                       </span>
                     </span>
                     <Ikon nama="panah" className="kartu-materi-panah" />

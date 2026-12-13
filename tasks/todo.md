@@ -164,16 +164,17 @@ Error yang tidak dikenali tetap tampil dengan pesan aslinya. Tampilkan di playgr
 
 ## Fase 4: Progres
 
-### T11: Penyimpanan progres
+### T11: Penyimpanan progres ✅ (selesai 2026-12-13)
 **Deskripsi:** `lib/progress` menyimpan data mentah ke `localStorage['belajar-sql:v1']`: materi yang dibuka, soal yang benar, petunjuk yang dibuka per soal, materi terakhir, dan apakah playground pernah dipakai. Ada fungsi turunan `statusMateri()`, `persen()`, dan `materiLanjutan()`. Bila storage tidak tersedia, data disimpan di memori dan ditampilkan peringatan. Sediakan juga fungsi hapus progres.
 **Kriteria:**
-- [ ] Status Belum mulai, Sedang dikerjakan, dan Selesai dihitung dengan benar dari data mentah
-- [ ] Data rusak atau versi asing tidak membuat app crash (kembali ke progres kosong)
-- [ ] Progres tetap ada setelah refresh (cek manual)
+- [x] Status Belum mulai, Sedang dikerjakan, dan Selesai dihitung dengan benar dari data mentah
+- [x] Data rusak atau versi asing tidak membuat app crash (kembali ke progres kosong)
+- [x] Progres tetap ada setelah refresh (cek manual)
 **Verifikasi:** standar
 **Dependensi:** T10
 **File:** `src/lib/progress/store.ts`, `src/lib/progress/derive.ts`, `tests/lib/progress.test.ts`, `src/features/lessons/Exercise.tsx`
 **Ukuran:** M
+**Catatan:** Format `Progres` di `store.ts`: `{ versi: 1, dibuka: string[], soal: { [id]: { petunjuk: 0–3, benar?: { petunjuk: 0–3 } } }, playground }`. `dibuka` urut dari yang paling lama (ujungnya = materi terakhir, jadi tidak ada field terpisah). `benar.petunjuk` dicatat saat soal **pertama kali** benar dan tidak berubah: 3 = dibantu, 0 = tanpa petunjuk (**untuk T13:** lencana "Tanpa Petunjuk"). Data rusak dibersihkan per butir; versi lain → kosong. Turunan di `derive.ts`: `statusMateri`, `hitungProgres` (persen dibulatkan ke bawah; terima semua materi atau satu level), `materiLanjutan`, `soalDibantu`, `adaProgres`. Aplikasi memakai satu penyimpanan `progres` + `useProgres()` di `src/features/dashboard/progres.ts`; perubahan dari tab lain diikuti lewat event `storage`; tes mengosongkannya di `tests/setup.ts`. Tanpa `localStorage` muncul peringatan di atas halaman. Playground dicatat saat query dijalankan. Petunjuk dari kunjungan sebelumnya **tersembunyi dulu** (mengubah perilaku T10 yang langsung membentangkannya, supaya jawaban tidak bocor saat mengulang). **Untuk T12:** `HapusProgres.tsx`, `TandaStatus.tsx`, dan tombol Lanjutkan belajar sudah dipakai di `Beranda.tsx`; tinggal dipindah ke Dashboard dan ditambah persentase per level. Uji manual di `docs/uji-manual-progres.md`.
 
 ### T12: Dashboard
 **Deskripsi:** Halaman utama berisi:
