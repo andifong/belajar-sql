@@ -15,3 +15,4 @@ Buka http://localhost:5173/. Sidebar tampil di samping mulai lebar 960 px; di ba
 | N9  | Tutup laci lewat **×**, ketuk area gelap, atau **Esc**                            | Laci tertutup, fokus kembali ke tombol menu                                                                              |
 | N10 | Pilih sebuah materi dari laci                                                     | Laci tertutup dan materinya terbuka                                                                                      |
 | N11 | Cek semua halaman di 360 px, mode terang dan gelap                                | Tidak ada scroll ke samping; teks terbaca                                                                                |
+| N12 | Klik ikon bulan/matahari di kanan atas, lalu refresh                              | Mode berganti seketika dan tetap sama setelah refresh, tanpa berkedip ke mode lain                                       |

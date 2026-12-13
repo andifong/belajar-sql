@@ -1,5 +1,6 @@
 /* ===== Token desain ===== */
 :root {
+  color-scheme: light;
   --bg: #f3f5f7;
   --surface: #ffffff;
   --surface-2: #f7f9fa;
@@ -23,10 +24,10 @@
 
   /* Warna sintaks SQL di editor */
   --hl-keyword: #0f766e;
-  --hl-string: #b45309;
+  --hl-string: #a34a08;
   --hl-number: #1d4ed8;
   --hl-function: #9a3412;
-  --hl-comment: #7a8794;
+  --hl-comment: #5f6c79;
   --hl-operator: #475569;
 
   --radius-sm: 8px;
@@ -42,38 +43,38 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --surface: #151b23;
-    --surface-2: #1b232d;
-    --text: #e6edf3;
-    --muted: #94a2b1;
-    --border: #2a3441;
-    --accent: #2dd4bf;
-    --accent-strong: #5eead4;
-    --accent-soft: rgb(45 212 191 / 0.12);
-    --on-accent: #052e2a;
-    --brand: #fbbf24;
-    --danger: #ff8a80;
-    --danger-bg: #2f1b1d;
-    --success: #4ade80;
-    --success-bg: rgb(74 222 128 / 0.1);
-    --info: #93c5fd;
-    --info-bg: rgb(147 197 253 / 0.1);
-    --warn: #fbbf24;
-    --warn-bg: rgb(251 191 36 / 0.1);
-    --glow: #fcd34d;
+/* data-tema diisi skrip di index.html, lalu oleh tema.ts: pilihan pengguna atau pengaturan perangkat. */
+:root[data-tema='gelap'] {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #151b23;
+  --surface-2: #1b232d;
+  --text: #e6edf3;
+  --muted: #94a2b1;
+  --border: #2a3441;
+  --accent: #2dd4bf;
+  --accent-strong: #5eead4;
+  --accent-soft: rgb(45 212 191 / 0.12);
+  --on-accent: #052e2a;
+  --brand: #fbbf24;
+  --danger: #ff8a80;
+  --danger-bg: #2f1b1d;
+  --success: #4ade80;
+  --success-bg: rgb(74 222 128 / 0.1);
+  --info: #93c5fd;
+  --info-bg: rgb(147 197 253 / 0.1);
+  --warn: #fbbf24;
+  --warn-bg: rgb(251 191 36 / 0.1);
+  --glow: #fcd34d;
 
-    --hl-keyword: #5eead4;
-    --hl-string: #fbbf24;
-    --hl-number: #93c5fd;
-    --hl-function: #fdba74;
-    --hl-comment: #7d8b99;
-    --hl-operator: #cbd5e1;
+  --hl-keyword: #5eead4;
+  --hl-string: #fbbf24;
+  --hl-number: #93c5fd;
+  --hl-function: #fdba74;
+  --hl-comment: #8c9aa8;
+  --hl-operator: #cbd5e1;
 
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  }
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 /* ===== Dasar ===== */

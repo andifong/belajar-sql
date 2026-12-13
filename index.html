@@ -3,8 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Belajar dan menyegarkan SQL secara interaktif, langsung di browser." />
+    <meta
+      name="description"
+      content="Belajar dan menyegarkan SQL secara interaktif, langsung di browser."
+    />
     <title>Belajar SQL</title>
+    <script>
+      // Pasang tema sebelum halaman digambar, supaya tidak berkedip. Aturannya sama dengan src/app/tema.ts.
+      (function () {
+        var tema = null;
+        try {
+          tema = localStorage.getItem('belajar-sql:tema');
+        } catch (e) {}
+        if (tema !== 'terang' && tema !== 'gelap') {
+          tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang';
+        }
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

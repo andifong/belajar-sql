@@ -92,7 +92,7 @@ Progres disimpan di `localStorage` dengan kunci berversi (`belajar-sql:v1`). Tid
 - CodeMirror 6 + `@codemirror/lang-sql`
 - Vitest + Testing Library untuk tes
 - ESLint + Prettier
-- Styling memakai CSS biasa (CSS modules) dan variabel warna untuk mode terang/gelap, tanpa framework UI.
+- Styling memakai CSS biasa (CSS modules) dan variabel warna untuk mode terang/gelap, tanpa framework UI. Mode awal mengikuti pengaturan perangkat; pengguna bisa memilih sendiri lewat tombol di bar atas, dan pilihannya diingat di browser. *(Tombol ditambahkan atas permintaan pengguna, 2026-12-13.)*
 
 ## Commands
 

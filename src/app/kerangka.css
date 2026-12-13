@@ -48,6 +48,10 @@
   color: var(--text);
 }
 
+.tombol-tema {
+  margin-left: auto;
+}
+
 /* Isi halaman: lebar baca maksimal 1200px, di tengah. --geser diisi saat cheatsheet terbuka. */
 .app-main {
   --geser: 0px;

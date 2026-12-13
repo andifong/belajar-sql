@@ -9,6 +9,7 @@ import { NotifikasiLencana } from '../features/dashboard/NotifikasiLencana';
 import { useTersimpan } from '../features/dashboard/progres';
 import { Ikon } from './Ikon';
 import { Sidebar } from './Sidebar';
+import { TombolTema } from './TombolTema';
 import { useLayarLaptop } from './useLayarLaptop';
 import { useRoute, type Route } from './route';
 import './kerangka.css';
@@ -145,6 +146,7 @@ export function App() {
             <Ikon nama={laptop ? 'sidebar' : 'menu'} />
           </button>
           <JejakLokasi route={route} />
+          <TombolTema />
         </header>
         <main className="app-main" ref={mainRef} tabIndex={-1}>
           {!tersimpan && (
