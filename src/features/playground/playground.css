@@ -1,145 +1,20 @@
-/* ===== Langkah cara pakai ===== */
-.langkah {
-  list-style: none;
-  margin: 0 0 20px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
-}
-
-.langkah-item {
-  --warna: var(--accent);
-  --warna-bg: var(--accent-soft);
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--warna);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.langkah-item strong {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.langkah-ikon {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background: var(--warna-bg);
-  color: var(--warna);
-  font-size: 18px;
-}
-
-.langkah-2 {
-  --warna: var(--info);
-  --warna-bg: var(--info-bg);
-}
-
-.langkah-3 {
-  --warna: var(--success);
-  --warna-bg: var(--success-bg);
-}
-
-.langkah-4 {
-  --warna: var(--warn);
-  --warna-bg: var(--warn-bg);
-}
-
-/* Di HP: langkah jadi 2 kolom ringkas */
-@media (max-width: 599px) {
-  .langkah {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .langkah-item {
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    font-size: 12px;
-  }
-
-  .langkah-ikon {
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
-  }
-}
-
-/* ===== Tata letak ===== */
-.playground-grid {
+.playground {
   display: grid;
   gap: 16px;
 }
 
-.playground-utama {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0; /* supaya tabel lebar tidak mendorong halaman */
+/* Tabel lebar digulir di dalam kotaknya, tidak mendorong halaman. */
+.playground > * {
+  min-width: 0;
 }
 
-@media (min-width: 1160px) {
-  .playground-grid {
-    grid-template-columns: 280px minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .playground-samping {
-    position: sticky;
-    top: calc(var(--tinggi-header) + 20px);
-  }
+.playground .page-head {
+  margin-bottom: 4px;
 }
 
-/* Cheatsheet terbuka di layar yang tidak terlalu lebar: satu kolom, editor di atas daftar tabel. */
-@media (max-width: 1599px) {
-  .app-main:has(.cheatsheet) .playground-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app-main:has(.cheatsheet) .playground-samping {
-    position: static;
-    order: 1;
-  }
-}
-
-/* ===== Panel editor ===== */
-.titik-status {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.panel-petunjuk {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-}
-
-.panel-petunjuk .ikon-svg {
-  margin-right: 2px;
+.playground .page-lead a {
   color: var(--accent);
-}
-
-.petunjuk-tabel-ajakan {
-  padding: 10px 10px 0;
+  font-weight: 500;
 }
 
 .playground-aksi {
@@ -157,133 +32,15 @@
   font-size: 14px;
 }
 
-.hasil-kosong {
-  display: flex;
-  justify-content: center;
-  padding: 28px 16px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-}
-
-/* ===== Panel tabel ===== */
-.petunjuk-tabel-muat {
-  height: 220px;
-  background: var(--surface-2);
-}
-
-/* Layar kecil: tabel tampil sebagai chip ringkas supaya editor tidak terdorong jauh ke bawah. */
-.petunjuk-tabel-daftar {
-  list-style: none;
-  margin: 0;
-  padding: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.petunjuk-tabel-daftar.rinci li {
-  flex-basis: 100%;
-}
-
-.tabel-item {
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 6px 4px 10px;
-  border-radius: 999px;
-  background: transparent;
-  text-align: left;
-}
-
-.tabel-item:hover:not(:disabled) {
-  background: var(--accent-soft);
-}
-
-/* Layar lebar: daftar vertikal di kolom samping. */
-@media (min-width: 1160px) {
-  .petunjuk-tabel-daftar {
-    display: block;
-    padding: 6px;
-  }
-
-  .petunjuk-tabel-daftar li + li {
-    margin-top: 2px;
-  }
-
-  .tabel-item {
-    width: 100%;
-    padding: 8px 10px;
-    border-color: transparent;
-    border-radius: var(--radius-sm);
-  }
-
-  .tabel-item:hover:not(:disabled) {
-    border-color: transparent;
-  }
-}
-
-.tabel-item-nama {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.tabel-item-ikon {
-  width: 14px;
-  height: 14px;
-  color: var(--accent);
-}
-
-.tabel-item-angka {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+.playground-pintasan {
+  margin-left: auto;
   color: var(--muted);
   font-size: 12px;
-  white-space: nowrap;
-}
-
-.tabel-rinci {
-  margin: 2px 10px 10px 32px;
-  font-size: 13px;
-}
-
-.tabel-rinci p {
-  margin: 0 0 4px;
-  color: var(--muted);
-}
-
-.tabel-rinci code {
-  display: block;
-  font-size: 12px;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.petunjuk-tabel-kosong {
-  padding: 10px;
-}
-
-.petunjuk-tabel-kaki {
-  margin: 0;
-  padding: 8px 14px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-}
-
-.petunjuk-tabel-kaki a {
-  color: var(--accent);
-  font-weight: 500;
 }
 
 /* HP tidak punya tombol Ctrl; toolbar editor sudah berisi tombol Jalankan. */
 @media (max-width: 959px) {
-  .playground .panel-petunjuk,
-  .playground .khusus-laptop {
+  .playground-pintasan {
     display: none;
   }
 }
