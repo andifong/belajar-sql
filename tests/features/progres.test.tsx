@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import initSqlJs from 'sql.js';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/app/App';
 import { MATERI } from '../../src/content';
 import { select } from '../../src/content/lessons/select';
@@ -11,6 +11,8 @@ import { Playground } from '../../src/features/playground/Playground';
 const engine = initSqlJs();
 const loadEngine = () => engine;
 vi.mock('../../src/lib/db/engine', () => ({ loadEngine: () => initSqlJs() }));
+
+afterEach(() => vi.restoreAllMocks());
 
 const latihan = (n: number) => screen.getByRole('region', { name: `Latihan ${n}` });
 
@@ -100,8 +102,13 @@ describe('Dashboard dan sidebar mengikuti progres', () => {
     expect(screen.getByText('Mulai belajar')).toBeInTheDocument();
   });
 
-  it('memberi tahu bila progres tidak bisa disimpan (di tes tidak ada localStorage)', () => {
+  it('memberi tahu bila progres tidak bisa disimpan', () => {
     window.location.hash = '';
+    // Ada tidaknya localStorage di tes tergantung versi Node, jadi penolakannya dibuat sendiri.
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('penuh');
+    });
+    progres.tandaiDibuka('select');
     render(<App />);
     expect(progres.tersimpan()).toBe(false);
     expect(screen.getByText(/Progres tidak bisa disimpan di browser ini/)).toBeInTheDocument();
