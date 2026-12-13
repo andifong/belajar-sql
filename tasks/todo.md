@@ -279,15 +279,27 @@ Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan 
 
 ## Fase 7: Rilis
 
-### T23: Uji akhir dan deploy
+### T23: Uji akhir dan deploy ✅ (terbit 2026-12-13; tinggal dicoba di HP sungguhan)
 **Deskripsi:** Periksa semua Success Criteria di SPEC.md satu per satu, jalankan `npm run build && npm run preview` lalu uji di 360px dan 1280px. Tulis README berisi cara menjalankan dan cara deploy. Tambahkan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang menjalankan tes, build, lalu deploy ke GitHub Pages, dan aktifkan Pages di repositori.
 **Kriteria:**
-- [ ] Sembilan Success Criteria di SPEC.md tercentang, masing-masing dengan bukti (hasil tes atau pengecekan manual)
-- [ ] App berjalan dari `https://andifong.github.io/belajar-sql/` di laptop dan HP
+- [x] Sembilan Success Criteria di SPEC.md tercentang, masing-masing dengan bukti (hasil tes atau pengecekan manual)
+- [ ] App berjalan dari `https://andifong.github.io/belajar-sql/` di laptop (✅ 2026-12-13) dan HP (simulasi 360px ✅; HP sungguhan belum, lihat `docs/uji-manual-hp.md`)
 **Verifikasi:** standar + workflow Actions hijau + uji di URL tersebut
 **Dependensi:** semua tugas
 **File:** `README.md`, `.github/workflows/deploy.yml`
 **Ukuran:** S
+**Bukti Success Criteria (versi produksi, 2026-12-13):**
+1. 21 materi, masing-masing punya Apa itu, Kapan dipakai, Contoh, Jebakan, Tips, dan 4–5 latihan; `content.test.ts` lulus. Ke-104 latihan juga dikerjakan lewat tampilan aplikasi dengan kuncinya: semuanya dinyatakan benar.
+2. Di browser: `SELECT * FROM produk` 8 ms; JOIN + GROUP BY 15 ms.
+3. 22 jenis pesan error diuji di `errors.test.ts`; pesan tak dikenal tetap menampilkan aslinya.
+4. `checker-select.test.ts` dan `checker-mutation.test.ts` lulus (cocok, kolom beda, baris kurang/lebih, urutan, DML, CREATE TABLE).
+5. `dashboard.test.tsx` dan `badges.test.*` lulus; di browser setelah semua latihan: 100%, 21 dari 21.
+6. Progres tetap ada setelah halaman dimuat ulang. Tutup-buka browser belum dicoba langsung (P9 di `docs/uji-manual-progres.md`).
+7. `DROP TABLE detail_pesanan` menghilangkan tabelnya; Reset database mengembalikannya dengan 50 baris.
+8. Audit 31 halaman di 360px: tidak ada scroll horizontal (lihat T16).
+9. Hasil build berjalan di GitHub Pages, tanpa permintaan ke host lain.
+
+**Catatan:** workflow memakai Node 22, komputer pengembangan memakai Node 26. Di Node 26 `localStorage` tidak tersedia di tes, di Node 22 tersedia; untuk meniru CI secara lokal: `NODE_OPTIONS=--no-experimental-webstorage npm test`.
 
 ### ✅ Checkpoint akhir
 - [ ] Semua Success Criteria terpenuhi, dan ditinjau bersama pengguna
