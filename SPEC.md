@@ -85,6 +85,9 @@ Halamannya sengaja sederhana: editor, tombol Jalankan dan Reset database, lalu h
 ### 9. Penyimpanan progres
 Progres disimpan di `localStorage` dengan kunci berversi (`belajar-sql:v1`). Tidak ada login. Ada tombol **Hapus progres** (dengan konfirmasi). Bila `localStorage` tidak tersedia, app tetap berjalan tanpa menyimpan progres, dan ini diberitahukan ke pengguna.
 
+### 10. Dipasang di HP dan dipakai offline (PWA)
+Aplikasi bisa dipasang ke layar utama HP dari browser, dengan ikon dan nama sendiri, dan terbuka tanpa bar alamat. Setelah dibuka sekali saat online, semua halaman dan mesin SQL tetap berjalan tanpa internet. Saat online, halaman selalu diambil dari server, jadi versi baru langsung terpakai. Progres tidak terpengaruh oleh pembaruan. Service worker ditulis sendiri di `pwa/`, tanpa dependency tambahan, dan hanya aktif di hasil build. *(Ditambahkan atas permintaan pengguna, 2026-12-13.)*
+
 ## Tech Stack
 
 - React 19 + TypeScript 5 + Vite 7
@@ -199,7 +202,6 @@ Konvensi:
 
 - Materi Mahir (window function, index/EXPLAIN, transaksi): di luar batas level yang dipilih.
 - Aplikasi native Android/iOS: mulai dari web dulu, dan jenis HP belum diketahui.
-- PWA / bisa dipakai offline: nilai tambah, tapi tidak wajib untuk V1.
 - Login dan sinkronisasi progres antarperangkat: butuh server.
 - Fitur kelas atau untuk orang lain: saat ini hanya untuk diri sendiri.
 - Publikasi ke Play Store/App Store.

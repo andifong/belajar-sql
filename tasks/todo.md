@@ -301,5 +301,10 @@ Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan 
 
 **Catatan:** workflow memakai Node 22, komputer pengembangan memakai Node 26. Di Node 26 `localStorage` tidak tersedia di tes, di Node 22 tersedia; untuk meniru CI secara lokal: `NODE_OPTIONS=--no-experimental-webstorage npm test`.
 
+### T24: Bisa dipasang di HP dan offline (PWA) ✅ (2026-12-13; tinggal dicoba di HP sungguhan)
+**Deskripsi:** Manifest, ikon, dan service worker buatan sendiri (tanpa dependency baru), atas permintaan pengguna.
+**Bukti:** `tests/pwa.test.ts`. Hasil build juga diuji di Edge: tidak ada masalah pada syarat pemasangan; dengan server dimatikan, playground dan materi tetap terbuka dan query berjalan; setelah versi baru terbit, versi itu terpakai pada pembukaan pertama, simpanan lama terhapus, dan progres tetap ada.
+**Belum dicoba:** pemasangan di HP sungguhan (H10–H13 di `docs/uji-manual-hp.md`).
+
 ### ✅ Checkpoint akhir
 - [ ] Semua Success Criteria terpenuhi, dan ditinjau bersama pengguna

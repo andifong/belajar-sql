@@ -7,6 +7,8 @@ export type Tema = 'terang' | 'gelap';
  * `index.html`, yang memasang tema sebelum halaman pertama kali digambar (supaya tidak berkedip).
  */
 export const KUNCI_TEMA = 'belajar-sql:tema';
+/** Warna bar status HP, sama dengan --bg di theme.css. */
+const WARNA_BAR: Record<Tema, string> = { terang: '#f3f5f7', gelap: '#0d1117' };
 const MEDIA_GELAP = '(prefers-color-scheme: dark)';
 
 const pendengar = new Set<() => void>();
@@ -27,7 +29,9 @@ export function temaAktif(): Tema {
 }
 
 function terapkan() {
-  document.documentElement.dataset.tema = temaAktif();
+  const tema = temaAktif();
+  document.documentElement.dataset.tema = tema;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', WARNA_BAR[tema]);
   for (const p of pendengar) p();
 }
 

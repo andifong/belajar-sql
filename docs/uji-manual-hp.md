@@ -13,3 +13,14 @@ Baris bertanda (HP) hanya bisa dipastikan di HP, bukan di simulasi browser.
 | H7  | Di cheatsheet, ketuk **Salin** (HP)                             | Contoh masuk ke editor, atau tersalin ke clipboard bila belum ada editor dipilih |
 | H8  | Ganti HP ke mode gelap (sebelum memilih mode di aplikasi)       | Aplikasi ikut gelap dan semua teks terbaca                                       |
 | H9  | Buka semua halaman utama                                        | Tidak ada halaman yang bisa digeser ke samping                                   |
+
+## Aplikasi terpasang (PWA)
+
+Pakai alamat https://andifong.github.io/belajar-sql/, bukan alamat server pengembangan.
+
+| #   | Langkah                                                                                          | Hasil yang diharapkan                                          |
+| --- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| H10 | Android: menu ⋮ → **Tambahkan ke layar utama**. iPhone: Bagikan → **Tambah ke Layar Utama** (HP) | Ikon "SQL" bernama Belajar SQL muncul di layar utama           |
+| H11 | Buka dari ikon itu (HP)                                                                          | Aplikasi terbuka tanpa bar alamat                              |
+| H12 | Nyalakan mode pesawat, tutup aplikasinya, lalu buka lagi dari ikon (HP)                          | Aplikasi tetap terbuka, dan query di playground tetap berjalan |
+| H13 | Kerjakan satu latihan, tutup aplikasinya, lalu buka lagi (HP)                                    | Progresnya masih ada                                           |

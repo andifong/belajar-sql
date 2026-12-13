@@ -1,0 +1,22 @@
+{
+  "id": "/belajar-sql/",
+  "name": "Belajar SQL",
+  "short_name": "Belajar SQL",
+  "description": "Belajar dan menyegarkan SQL secara interaktif, langsung di HP.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16202a",
+  "theme_color": "#16202a",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "ikon/ikon-penuh-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

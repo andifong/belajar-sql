@@ -12,8 +12,18 @@ Aplikasi web gratis berbahasa Indonesia untuk belajar dan menyegarkan SQL, dari 
 - **Penjelajah tabel** dan **cheatsheet** yang bisa dicari.
 - **Dashboard** dengan progres per level dan lencana.
 - Bisa dipakai di laptop dan HP, dalam mode terang atau gelap.
+- **Bisa dipasang seperti aplikasi** dan dipakai tanpa internet.
 
 Progres disimpan di browser Anda dan tidak dikirim ke mana pun. Karena itu, progres di laptop dan HP terpisah, dan hilang bila data situs di browser dihapus.
+
+## Memasang di HP
+
+Buka https://andifong.github.io/belajar-sql/ di HP, lalu:
+
+- **Android (Chrome):** menu ⋮ → **Tambahkan ke layar utama** → **Instal**.
+- **iPhone (Safari):** tombol Bagikan → **Tambah ke Layar Utama**.
+
+Setelah dibuka sekali saat ada internet, aplikasinya bisa dipakai offline. Versi baru terpasang sendiri saat dibuka dengan internet. Di iPhone, progres di aplikasi terpasang biasanya terpisah dari progres di Safari.
 
 ## Menjalankan di komputer sendiri
 
@@ -50,6 +60,8 @@ src/content/   materi, latihan, dan cheatsheet
 src/lib/       logika murni: database, pemeriksa jawaban, pesan error, progres
 src/features/  bagian tampilan: materi, playground, dashboard, dan lainnya
 src/app/       kerangka halaman, navigasi, dan tema
+pwa/           service worker untuk pemakaian offline
+public/        ikon dan manifest aplikasi
 tests/         tes otomatis
 docs/          panduan uji manual
 ```
