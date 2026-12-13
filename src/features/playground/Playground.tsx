@@ -128,7 +128,12 @@ export function Playground({ loadEngine = loadBrowserEngine }: Props) {
           </span>
           <span>
             <strong>Jalankan</strong>
-            Tekan tombol Jalankan atau <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+            Tekan tombol Jalankan
+            <span className="khusus-laptop">
+              {' '}
+              atau <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+            </span>
+            .
           </span>
         </li>
         <li className="langkah-item langkah-4">

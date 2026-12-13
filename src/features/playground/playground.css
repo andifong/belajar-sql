@@ -279,3 +279,11 @@
   color: var(--accent);
   font-weight: 500;
 }
+
+/* HP tidak punya tombol Ctrl; toolbar editor sudah berisi tombol Jalankan. */
+@media (max-width: 959px) {
+  .playground .panel-petunjuk,
+  .playground .khusus-laptop {
+    display: none;
+  }
+}

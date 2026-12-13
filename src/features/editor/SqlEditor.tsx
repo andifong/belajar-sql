@@ -5,6 +5,9 @@ import { Compartment, Prec } from '@codemirror/state';
 import { tags } from '@lezer/highlight';
 import { EditorView, keymap } from '@codemirror/view';
 import type { Skema } from '../../lib/db/schema';
+import { useLayarLaptop } from '../../app/useLayarLaptop';
+import { MobileToolbar } from './MobileToolbar';
+import { akhirQuery, teksSisipan } from './sisip';
 import { bahasaSql } from './sql-language';
 import { daftarkanEditorAktif, lepaskanEditorAktif, type EditorTerdaftar } from './editorAktif';
 import './sql-editor.css';
@@ -114,6 +117,7 @@ export function SqlEditor({
   label = 'Editor SQL',
   ref,
 }: Props) {
+  const laptop = useLayarLaptop();
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   // Bahasa disimpan di "compartment" supaya skema autocomplete bisa diganti tanpa membuat ulang editor.
@@ -127,8 +131,36 @@ export function SqlEditor({
   function gantiIsi(value: string) {
     const view = viewRef.current;
     if (!view) return;
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: value },
+      selection: { anchor: akhirQuery(value) },
+    });
     view.focus();
+  }
+
+  /** Toolbar HP: menyisipkan teks di posisi kursor (atau mengganti teks yang diblok). */
+  function sisip(teks: string) {
+    const view = viewRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const isi = teksSisipan(
+      teks,
+      view.state.sliceDoc(Math.max(0, from - 1), from),
+      view.state.sliceDoc(to, to + 1),
+    );
+    view.dispatch({
+      changes: { from, to, insert: isi },
+      selection: { anchor: from + isi.length },
+      scrollIntoView: true,
+      userEvent: 'input',
+    });
+    view.focus();
+  }
+
+  /** Toolbar HP: keyboard ditutup dulu supaya hasilnya terlihat. */
+  function jalankanDariToolbar() {
+    viewRef.current?.contentDOM.blur();
+    onRun();
   }
 
   useImperativeHandle(ref, () => ({ setValue: gantiIsi }));
@@ -151,6 +183,8 @@ export function SqlEditor({
     const view = new EditorView({
       parent: host.current!,
       doc: initialValue,
+      // Sebelum editor disentuh, sisipan dari toolbar masuk di akhir query.
+      selection: { anchor: akhirQuery(initialValue) },
       extensions: [
         basicSetup,
         bahasa.current.of(bahasaSql(skema)),
@@ -182,5 +216,10 @@ export function SqlEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={host} className="sql-editor" />;
+  return (
+    <>
+      {!laptop && <MobileToolbar onSisip={sisip} onJalankan={jalankanDariToolbar} />}
+      <div ref={host} className="sql-editor" />
+    </>
+  );
 }

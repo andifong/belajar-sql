@@ -7,3 +7,32 @@
 .sql-editor:focus-within {
   border-left-color: var(--accent);
 }
+
+/* Di bawah 16px, Safari di iPhone memperbesar halaman setiap kali editor disentuh. */
+@media (max-width: 959px) {
+  .sql-editor .cm-editor {
+    font-size: 16px;
+  }
+}
+
+/* ===== Toolbar cepat (HP) ===== */
+.editor-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.editor-toolbar button {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 40px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  /* Ketukan cepat berturut-turut tidak dianggap perintah memperbesar halaman. */
+  touch-action: manipulation;
+}
