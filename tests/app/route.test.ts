@@ -23,6 +23,11 @@ describe('parseHash', () => {
     expect(parseHash('#/tabel/detail_pesanan')).toEqual({ page: 'tabel', tabel: 'detail_pesanan' });
   });
 
+  it('mengenali halaman pindah progres, dengan atau tanpa kode', () => {
+    expect(parseHash('#/pindah')).toEqual({ page: 'pindah' });
+    expect(parseHash('#/pindah/p1.abc_-')).toEqual({ page: 'pindah', kode: 'p1.abc_-' });
+  });
+
   it('hash tak dikenal → dashboard', () => {
     expect(parseHash('#/tidak-ada')).toEqual({ page: 'dashboard' });
   });

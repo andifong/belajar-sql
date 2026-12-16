@@ -4,6 +4,7 @@ import { LABEL_LEVEL, LessonIndex } from '../features/lessons/LessonIndex';
 import { LessonPage, MateriTidakDitemukan } from '../features/lessons/LessonPage';
 import { TableExplorer } from '../features/explorer/TableExplorer';
 import { Playground } from '../features/playground/Playground';
+import { PindahProgres } from '../features/pindah/PindahProgres';
 import { Dashboard } from '../features/dashboard/Dashboard';
 import { NotifikasiLencana } from '../features/dashboard/NotifikasiLencana';
 import { useTersimpan } from '../features/dashboard/progres';
@@ -181,6 +182,10 @@ function JejakLokasi({ route }: { route: Route }) {
       sini = materi?.title ?? (route.id ? 'Tidak ditemukan' : 'Materi');
       break;
     }
+    case 'pindah':
+      induk = [{ label: 'Dashboard', href: '#/' }];
+      sini = 'Pindahkan progres';
+      break;
     case 'tabel':
       if (route.tabel) induk = [{ label: 'Tabel', href: '#/tabel' }];
       sini = route.tabel ?? 'Tabel';
@@ -219,5 +224,7 @@ function Page({ route }: { route: Route }) {
       return <Playground />;
     case 'tabel':
       return <TableExplorer tabelAwal={route.tabel} onPilih={bukaTabel} />;
+    case 'pindah':
+      return <PindahProgres kode={route.kode} />;
   }
 }

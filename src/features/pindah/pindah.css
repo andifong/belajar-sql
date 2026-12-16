@@ -1,0 +1,87 @@
+.pindah {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.pindah-kartu {
+  padding: 16px;
+}
+
+.pindah-kartu h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.pindah-kartu h2:focus {
+  outline: none;
+}
+
+.pindah-kartu p {
+  margin: 0 0 8px;
+}
+
+.pindah-terima {
+  border-left: 4px solid var(--accent);
+}
+
+.pindah-catatan {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pindah-kartu p.pindah-catatan:last-child {
+  margin: 12px 0 0;
+}
+
+.pindah-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pindah-tautan,
+.pindah-tempel input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.pindah-tempel {
+  margin-top: 12px;
+}
+
+.pindah-tempel label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pindah-tempel .pindah-aksi {
+  flex-wrap: nowrap;
+  margin-top: 6px;
+}
+
+.pindah-tempel input {
+  flex: 1;
+}
+
+.pindah-tempel input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.pindah-salah {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.pindah .hasil-sukses a {
+  color: var(--accent);
+  font-weight: 500;
+}

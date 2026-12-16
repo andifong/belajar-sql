@@ -59,7 +59,12 @@ export function Dashboard() {
       </div>
 
       <Badges data={data} />
-      <HapusProgres />
+      <div className="dashboard-kaki">
+        <a className="dashboard-pindah" href="#/pindah">
+          Pindahkan progres ke perangkat lain
+        </a>
+        <HapusProgres />
+      </div>
     </div>
   );
 }

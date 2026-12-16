@@ -281,3 +281,22 @@
   align-items: center;
   gap: 12px;
 }
+
+/* ===== Pindahkan dan hapus progres ===== */
+.dashboard-kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+}
+
+/* Konfirmasi hapus memakai satu baris penuh. */
+.dashboard-kaki > .hapus-progres {
+  flex-basis: 100%;
+}
+
+.dashboard-pindah {
+  margin-top: 24px;
+  color: var(--accent);
+  font-weight: 500;
+}

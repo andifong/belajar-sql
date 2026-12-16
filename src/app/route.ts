@@ -6,7 +6,9 @@ export type Route =
   | { page: 'materi'; id?: string }
   | { page: 'playground' }
   /** Penjelajah tabel; `tabel` diisi bila hash menunjuk satu tabel (mis. "#/tabel/produk"). */
-  | { page: 'tabel'; tabel?: string };
+  | { page: 'tabel'; tabel?: string }
+  /** Pindah progres antarperangkat; `kode` diisi bila dibuka dari tautan progres. */
+  | { page: 'pindah'; kode?: string };
 
 /** Mengubah hash URL (mis. "#/playground") menjadi rute. Hash tak dikenal → dashboard. */
 export function parseHash(hash: string): Route {
@@ -18,6 +20,8 @@ export function parseHash(hash: string): Route {
       return { page: 'playground' };
     case 'tabel':
       return sub ? { page: 'tabel', tabel: bacaBagian(sub) } : { page: 'tabel' };
+    case 'pindah':
+      return sub ? { page: 'pindah', kode: sub } : { page: 'pindah' };
     default:
       return { page: 'dashboard' };
   }

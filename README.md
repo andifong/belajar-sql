@@ -14,7 +14,7 @@ Aplikasi web gratis berbahasa Indonesia untuk belajar dan menyegarkan SQL, dari 
 - Bisa dipakai di laptop dan HP, dalam mode terang atau gelap.
 - **Bisa dipasang seperti aplikasi** dan dipakai tanpa internet.
 
-Progres disimpan di browser Anda dan tidak dikirim ke mana pun. Karena itu, progres di laptop dan HP terpisah, dan hilang bila data situs di browser dihapus.
+Progres disimpan di browser Anda dan tidak dikirim ke mana pun. Karena itu, progres di laptop dan HP terpisah, dan hilang bila data situs di browser dihapus. Untuk menyamakannya, buka **Dashboard → Pindahkan progres ke perangkat lain**, kirim tautannya ke perangkat lain, lalu buka di sana. Progres kedua perangkat digabung tanpa ada yang hilang.
 
 ## Memasang di HP
 

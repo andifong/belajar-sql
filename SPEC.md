@@ -88,6 +88,9 @@ Progres disimpan di `localStorage` dengan kunci berversi (`belajar-sql:v1`). Tid
 ### 10. Dipasang di HP dan dipakai offline (PWA)
 Aplikasi bisa dipasang ke layar utama HP dari browser, dengan ikon dan nama sendiri, dan terbuka tanpa bar alamat. Setelah dibuka sekali saat online, semua halaman dan mesin SQL tetap berjalan tanpa internet. Saat online, halaman selalu diambil dari server, jadi versi baru langsung terpakai. Progres tidak terpengaruh oleh pembaruan. Service worker ditulis sendiri di `pwa/`, tanpa dependency tambahan, dan hanya aktif di hasil build. *(Ditambahkan atas permintaan pengguna, 2026-12-13.)*
 
+### 11. Pindahkan progres antarperangkat
+Halaman **Pindahkan progres** (`#/pindah`, ditautkan dari Dashboard) membuat tautan berisi progres perangkat ini. Membuka tautan itu di perangkat lain, atau menempelnya di halaman yang sama, menampilkan ringkasannya lalu menggabungkannya setelah pengguna setuju. Penggabungan tidak menghapus apa pun: latihan yang benar di salah satu perangkat tetap benar. Progres ada di bagian tautan setelah tanda `#`, jadi tidak terkirim ke server mana pun, dan bentuk data progres yang disimpan tidak berubah. Sinkron otomatis dengan login tetap di luar cakupan. *(Ditambahkan atas permintaan pengguna, 2026-12-16.)*
+
 ## Tech Stack
 
 - React 19 + TypeScript 5 + Vite 7
@@ -206,7 +209,6 @@ Konvensi:
 - Fitur kelas atau untuk orang lain: saat ini hanya untuk diri sendiri.
 - Publikasi ke Play Store/App Store.
 - Asisten AI di dalam aplikasi: butuh API berbayar.
-- Ekspor/impor progres ke file: kandidat V2 bila ingin pindah perangkat.
 
 ## Open Questions
 

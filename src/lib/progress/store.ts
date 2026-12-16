@@ -142,6 +142,10 @@ export function buatPenyimpanan(tempat: TempatSimpan | null) {
     tandaiPlayground() {
       if (!progres.playground) ubah({ ...progres, playground: true });
     },
+    /** Mengganti progres dengan hasil gabungan dari perangkat lain (lihat `pindah.ts`). */
+    ganti(baru: Progres) {
+      if (JSON.stringify(baru) !== JSON.stringify(progres)) ubah(baru);
+    },
     hapus() {
       progres = PROGRES_KOSONG;
       try {

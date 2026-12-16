@@ -306,5 +306,10 @@ Setiap tugas konten: tulis file materi lengkap sesuai format T8 (apa itu, kapan 
 **Bukti:** `tests/pwa.test.ts`. Hasil build juga diuji di Edge: tidak ada masalah pada syarat pemasangan; dengan server dimatikan, playground dan materi tetap terbuka dan query berjalan; setelah versi baru terbit, versi itu terpakai pada pembukaan pertama, simpanan lama terhapus, dan progres tetap ada.
 **Belum dicoba:** pemasangan di HP sungguhan (H10–H13 di `docs/uji-manual-hp.md`).
 
+### T25: Pindahkan progres antarperangkat ✅ (2026-12-16; tinggal dicoba antara laptop dan HP sungguhan)
+**Deskripsi:** Atas permintaan pengguna (cara A, tanpa server): tautan berisi progres, lalu digabung di perangkat tujuan setelah dikonfirmasi.
+**Bukti:** `tests/lib/pindah.test.ts` (kode bolak-balik, kode rusak, penggabungan tanpa kehilangan data) dan `tests/features/pindah.test.tsx`. Di browser: tautan dari "laptop" dibuka di "HP" (360px, mode gelap) dengan progres berbeda; hasil gabungannya benar, kodenya hilang dari alamat, tidak ada scroll horizontal.
+**Belum dicoba:** H14–H18 di `docs/uji-manual-hp.md`.
+
 ### ✅ Checkpoint akhir
 - [ ] Semua Success Criteria terpenuhi, dan ditinjau bersama pengguna

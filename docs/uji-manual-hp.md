@@ -24,3 +24,13 @@ Pakai alamat https://andifong.github.io/belajar-sql/, bukan alamat server pengem
 | H11 | Buka dari ikon itu (HP)                                                                          | Aplikasi terbuka tanpa bar alamat                              |
 | H12 | Nyalakan mode pesawat, tutup aplikasinya, lalu buka lagi dari ikon (HP)                          | Aplikasi tetap terbuka, dan query di playground tetap berjalan |
 | H13 | Kerjakan satu latihan, tutup aplikasinya, lalu buka lagi (HP)                                    | Progresnya masih ada                                           |
+
+## Pindahkan progres antarperangkat
+
+| #   | Langkah                                                                                        | Hasil yang diharapkan                                                       |
+| --- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| H14 | Di laptop: Dashboard → **Pindahkan progres ke perangkat lain** → **Salin tautan**, kirim ke HP | Tautan terkirim, mis. lewat WhatsApp                                        |
+| H15 | Di HP, buka tautan itu (HP)                                                                    | Kartu "Progres dari perangkat lain" berisi jumlah latihan benar dari laptop |
+| H16 | Ketuk **Gabungkan ke perangkat ini** (HP)                                                      | Dashboard HP kini memuat latihan dari laptop dan dari HP sendiri            |
+| H17 | Aplikasi terpasang di iPhone: buka Pindahkan progres, tempel tautannya, ketuk **Baca** (HP)    | Kartu yang sama muncul, lalu progres bisa digabung                          |
+| H18 | Kirim tautan dari HP ke laptop, lalu buka di laptop                                            | Laptop juga memuat progres HP                                               |
